@@ -20,29 +20,19 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Locale;
 
-/**
- * Fallout-style target readout: the target's name in small outlined caps, above a
- * fixed-width health bar held in an open bracket. The bar never shrinks - the portion
- * already lost simply reads as dark red behind the remaining health.
- *
- * Every size and colour here comes from the config. The player's own vanilla HUD is untouched.
- */
 public final class TargetHud {
 
-    /** Where vanilla's first boss bar sits, and how much room each one takes. */
     private static final int BOSS_BAR_TOP = 5;
     private static final int BOSS_BAR_HEIGHT = 19;
 
-    /** Extra height the bracket's arms gain above the bar. Zero keeps them flush with it. */
     private static final int BRACKET_ARM = 0;
 
     private static final int BAR_FILL_FALLBACK = 0xFFF0522A;
     private static final int BAR_LOST_FALLBACK = 0xFF4A1207;
     private static final int NAME_FALLBACK = 0xFFFF3B2A;
-    /** Softened outline: translucent, so it reads as a rim rather than a second glyph. */
+
     private static final int OUTLINE = 0x99000000;
 
-    /** How fast the bar drains toward a new value, in fraction per frame. */
     private static final float DRAIN_PER_SECOND = 1.2F;
     private static final FrameTimer TIMER = new FrameTimer();
 
@@ -60,7 +50,6 @@ public final class TargetHud {
         pickedTick = -1;
     }
 
-    /** Registered by {@link HudOverlays}. */
     static void render(GuiGraphics graphics, int screenWidth, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.options.hideGui || minecraft.player.isSpectator()) {
@@ -77,14 +66,14 @@ public final class TargetHud {
         }
         if (WastelandClientConfig.HUD_SKIP_BOSSES.get() && MobEligibility.isBoss(target)) {
             lastTarget = null;
-            return; // bosses already have their own bar
+            return;
         }
 
         float elapsed = TIMER.seconds();
         float fraction = Math.max(0.0F, Math.min(1.0F, target.getHealth() / target.getMaxHealth()));
         if (target != lastTarget) {
             lastTarget = target;
-            displayedFraction = fraction; // snap when switching targets
+            displayedFraction = fraction;
         } else if (displayedFraction > fraction) {
             displayedFraction = Math.max(fraction, displayedFraction - DRAIN_PER_SECOND * elapsed);
         } else {
@@ -100,8 +89,6 @@ public final class TargetHud {
         int barLost = WastelandColors.resolve(WastelandClientConfig.TARGET_BAR_LOST_COLOR, BAR_LOST_FALLBACK);
         int nameColor = WastelandColors.resolve(WastelandClientConfig.TARGET_NAME_COLOR, NAME_FALLBACK);
 
-        // The legendary flags live in server-side persistent data, which never reaches the
-        // client. The custom name does sync, so that is what the readout reads.
         String name = target.getCustomName() != null
                 ? target.getCustomName().getString()
                 : target.getType().getDescription().getString();
@@ -136,25 +123,12 @@ public final class TargetHud {
         return barTop(minecraft, bossOffset) + WastelandClientConfig.TARGET_BAR_HEIGHT.get();
     }
 
-    /**
-     * How far to drop the readout so it clears any boss bars.
-     *
-     * Vanilla draws boss bars from the top down, one per active boss event, so with a Wither
-     * or Ender Dragon on screen the readout would otherwise sit right on top of them.
-     */
     private static int bossBarOffset(Minecraft minecraft) {
         int bars = minecraft.gui.getBossOverlay().events.size();
         return bars == 0 ? 0 : BOSS_BAR_TOP + bars * BOSS_BAR_HEIGHT;
     }
 
-    /**
-     * Finds what the player is looking at.
-     *
-     * Minecraft's own {@code crosshairPickEntity} stops at the player's interaction reach, a
-     * few blocks, so it can only ever see something already in melee. This casts its own ray
-     * out to the configured range, stopping at the first solid block so a mob cannot be read
-     * through a wall.
-     */
+    // the vanilla crosshair pick stops at melee reach
     private static LivingEntity pickTarget(Minecraft minecraft, float partialTick) {
         Entity camera = minecraft.getCameraEntity();
         if (camera == null) {
@@ -179,10 +153,6 @@ public final class TargetHud {
         return hit != null && hit.getEntity() instanceof LivingEntity living ? living : null;
     }
 
-    /**
-     * The open box holding the bar: a floor directly under it and two arms up its sides,
-     * nothing across the top. Flush with the bar and in the same colour as the health left.
-     */
     private static void drawBracket(GuiGraphics graphics, int left, int barTop,
                                     int barWidth, int barHeight, int color) {
         int outerLeft = left - 1;
@@ -190,12 +160,11 @@ public final class TargetHud {
         int floor = barTop + barHeight;
         int armTop = barTop - BRACKET_ARM;
 
-        graphics.fill(outerLeft, floor, outerRight, floor + 1, color);      // floor
-        graphics.fill(outerLeft, armTop, left, floor, color);               // left arm
-        graphics.fill(left + barWidth, armTop, outerRight, floor, color);   // right arm
+        graphics.fill(outerLeft, floor, outerRight, floor + 1, color);
+        graphics.fill(outerLeft, armTop, left, floor, color);
+        graphics.fill(left + barWidth, armTop, outerRight, floor, color);
     }
 
-    /** Scaled-down text with a light black rim on the four cardinal sides. */
     private static void drawOutlinedName(GuiGraphics graphics, Font font, String name,
                                          int centreX, int top, float scale, int color) {
         Component label = Component.literal(name).withStyle(ChatFormatting.BOLD);

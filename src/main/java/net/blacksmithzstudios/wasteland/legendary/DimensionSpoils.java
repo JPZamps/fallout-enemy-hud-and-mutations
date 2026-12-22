@@ -11,14 +11,6 @@ import net.minecraft.world.level.Level;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Spoils that belong to a particular dimension: netherite scrap from the Nether, End
- * materials from the End.
- *
- * Only bosses, legendaries and the upper elite ranks qualify, and only where the reward
- * belongs. Rolled independently of the legendary and elite loot, so a plain boss can pay out
- * too.
- */
 public final class DimensionSpoils {
 
     private DimensionSpoils() {
@@ -70,7 +62,6 @@ public final class DimensionSpoils {
         return drops;
     }
 
-    /** Bosses, legendaries, and elites from the Elite rank up. */
     private static boolean qualifies(LivingEntity entity) {
         if (MobEligibility.isBoss(entity)) {
             return true;
@@ -82,7 +73,6 @@ public final class DimensionSpoils {
         return elite != null && elite.ordinal() >= EliteRank.ELITE.ordinal();
     }
 
-    /** Surviving to mutate doubles the odds, the same way it doubles everything else. */
     private static double mutationBonus(LivingEntity entity, double chance) {
         if (LegendaryData.prefixOf(entity) != null && LegendaryData.hasMutated(entity)) {
             return Math.min(1.0, chance * 2.0);
@@ -93,7 +83,6 @@ public final class DimensionSpoils {
     private static List<? extends String> endSource;
     private static List<Item> endCache = List.of();
 
-    /** Resolved once per config load, like the other pools. */
     static synchronized List<Item> endPool() {
         List<? extends String> configured = WastelandConfig.END_SPOILS_ITEMS.get();
         if (configured != endSource) {

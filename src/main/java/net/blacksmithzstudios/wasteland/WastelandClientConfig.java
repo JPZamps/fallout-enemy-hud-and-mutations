@@ -2,13 +2,7 @@ package net.blacksmithzstudios.wasteland;
 
 import net.minecraftforge.common.ForgeConfigSpec;
 
-/**
- * Everything the HUD draws.
- *
- * Kept apart from the common config on purpose: how the readout looks is each player's own
- * business, not the server's. On a dedicated server this spec is never loaded, and reading it
- * from anything that runs server-side would throw - so only client classes may touch it.
- */
+// never loaded on a dedicated server so only client classes may read it
 public final class WastelandClientConfig {
 
     public enum DetectionPosition {

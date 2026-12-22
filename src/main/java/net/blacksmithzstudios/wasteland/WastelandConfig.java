@@ -4,15 +4,10 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.List;
 
-/**
- * Grouped into sections so the generated TOML stays readable: mutation rules, loot tables,
- * which mobs take part, and the HUD's appearance.
- */
 public class WastelandConfig {
 
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
-    // ---- mutation ----
     public static final ForgeConfigSpec.BooleanValue LEGENDARY_ENABLED;
     public static final ForgeConfigSpec.DoubleValue LEGENDARY_CHANCE;
     public static final ForgeConfigSpec.BooleanValue LEGENDARIES_PERSIST;
@@ -29,13 +24,11 @@ public class WastelandConfig {
     public static final ForgeConfigSpec.DoubleValue NORMAL_SCALE;
     public static final ForgeConfigSpec.DoubleValue HARD_SCALE;
 
-    // ---- elite ----
     public static final ForgeConfigSpec.BooleanValue ELITE_ENABLED;
     public static final ForgeConfigSpec.DoubleValue ELITE_CHANCE;
     public static final ForgeConfigSpec.DoubleValue ELITE_STRENGTH;
     public static final ForgeConfigSpec.BooleanValue ELITE_GEAR;
 
-    // ---- loot ----
     public static final ForgeConfigSpec.BooleanValue LOOT_ENABLED;
     public static final ForgeConfigSpec.IntValue BONUS_LOOT_ROLLS;
     public static final ForgeConfigSpec.BooleanValue OVERCHARGED_ENCHANTMENTS;
@@ -54,17 +47,14 @@ public class WastelandConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> SUPPLY_ITEMS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> MOB_LOOT_RULES;
 
-    // ---- gear ----
     public static final ForgeConfigSpec.BooleanValue GEAR_LEGENDS_ENABLED;
     public static final ForgeConfigSpec.DoubleValue LEGEND_WEAPON_CHANCE;
     public static final ForgeConfigSpec.DoubleValue LEGEND_ARMOR_CHANCE;
 
-    // ---- mobs ----
     public static final ForgeConfigSpec.BooleanValue INCLUDE_BOSSES;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> MOB_BLACKLIST;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> EXTRA_MOBS;
 
-    // ---- detection (server side) ----
     public static final ForgeConfigSpec.BooleanValue DETECTION_ENABLED;
     public static final ForgeConfigSpec.DoubleValue DETECTION_RANGE;
     public static final ForgeConfigSpec.DoubleValue DANGER_RANGE;

@@ -13,14 +13,9 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/**
- * Runs the legendary gear effects. Everything is driven off the NBT tag on the stack, so it
- * works the same whether the holder is a legendary mob or the player who looted it from one.
- */
 @Mod.EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public final class GearEffectHandler {
 
-    /** Worn effects are refreshed on a slow tick; the instances they grant outlast the gap. */
     private static final int WORN_INTERVAL = 20;
 
     private GearEffectHandler() {

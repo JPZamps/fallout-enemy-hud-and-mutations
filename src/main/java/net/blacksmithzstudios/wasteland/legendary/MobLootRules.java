@@ -14,15 +14,6 @@ import org.slf4j.Logger;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Per-mob drop rules written as plain config lines, so a pack author can say
- * "a legendary creeper drops a nether star five percent of the time" without touching code.
- *
- * <pre>mobId ; itemId ; chance ; minCount-maxCount</pre>
- *
- * A malformed line is skipped rather than crashing the game - config is hand-edited, and a
- * typo in one rule should never cost someone their world.
- */
 public final class MobLootRules {
 
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -33,11 +24,6 @@ public final class MobLootRules {
     private record Rule(String mobId, Item item, double chance, int min, int max) {
     }
 
-    /**
-     * Rules are re-parsed only when the config list itself changes. ForgeConfigSpec hands back
-     * the same list instance until a reload, so an identity check is enough - and it keeps a
-     * string parse out of every single legendary death.
-     */
     private static List<? extends String> parsedFrom;
     private static List<Rule> parsed = List.of();
 
@@ -68,7 +54,6 @@ public final class MobLootRules {
                 continue;
             }
 
-            // Surviving to mutate doubles the odds, the same way it doubles everything else.
             double chance = mutated ? Math.min(1.0, rule.chance * 2.0) : rule.chance;
             if (random.nextDouble() >= chance) {
                 continue;
@@ -92,7 +77,7 @@ public final class MobLootRules {
         ResourceLocation itemKey = ResourceLocation.tryParse(parts[1].trim());
         Item item = itemKey == null ? null : ForgeRegistries.ITEMS.getValue(itemKey);
         if (item == null || item == Items.AIR) {
-            return null; // an item no installed mod provides
+            return null;
         }
 
         double chance;

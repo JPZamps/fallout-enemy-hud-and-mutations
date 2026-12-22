@@ -8,10 +8,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
-/**
- * Fallout's legendary armour effects. Where the weapon rolls fire on a hit landed, these
- * fire on a hit taken, or tick quietly while the piece is worn.
- */
 public enum ArmorLegend {
 
     SENTINEL("Sentinel's", ChatFormatting.BLUE),
@@ -50,11 +46,6 @@ public enum ArmorLegend {
         return null;
     }
 
-    /**
-     * Applies the effect of a hit taken.
-     *
-     * @return the damage to take instead of the incoming amount
-     */
     public float scaleDamage(LivingEntity wearer, float amount) {
         boolean still = wearer.getDeltaMovement().horizontalDistanceSqr() < 0.001;
         return this == SENTINEL && still ? amount * 0.7F : amount;
@@ -66,11 +57,9 @@ public enum ArmorLegend {
         }
     }
 
-    /** Applies the always-on effects. Called on a slow tick, not every frame. */
     public void onWornTick(LivingEntity wearer) {
         switch (this) {
             case UNYIELDING -> {
-                // Stronger the worse things are going.
                 if (wearer.getHealth() <= wearer.getMaxHealth() * 0.3F) {
                     wearer.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 60, 1, true, false));
                 }
@@ -86,7 +75,6 @@ public enum ArmorLegend {
         }
     }
 
-    /** Cushioned softens falls; everything else leaves them alone. */
     public float fallMultiplier() {
         return this == CUSHIONED ? 0.4F : 1.0F;
     }

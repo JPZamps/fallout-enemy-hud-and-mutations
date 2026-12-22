@@ -5,13 +5,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
-/**
- * One tiny channel, for one tiny fact.
- *
- * Whether a mob has noticed you is server-side knowledge - {@code Mob.getTarget()} is never
- * sent to the client - so the detection readout cannot be computed where it is drawn. The
- * server works it out and ships a single byte whenever it changes.
- */
 public final class WastelandNetwork {
 
     private static final String VERSION = "1";

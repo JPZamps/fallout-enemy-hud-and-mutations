@@ -8,13 +8,6 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-/**
- * Carries the player's detection state to their client, plus how close the nearest threat is.
- *
- * @param state     one of the constants on {@link DetectionTracker}
- * @param closeness 0 when the nearest hostile is at the edge of the radius, 100 when on top
- *                  of the player. Drives how tightly the brackets close in.
- */
 public record DetectionPacket(int state, int closeness) {
 
     public static void encode(DetectionPacket packet, FriendlyByteBuf buffer) {

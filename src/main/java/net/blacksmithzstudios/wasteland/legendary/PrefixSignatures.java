@@ -9,16 +9,9 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/**
- * Ambient particles that tell the eight rolls apart during a fight.
- *
- * Without this, Savage and Sturdy differ only in numbers the player never sees. One vanilla
- * particle per prefix teaches the roster without a line of text or a single new asset.
- */
 @Mod.EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public final class PrefixSignatures {
 
-    /** Ticks between puffs. Often enough to read, sparse enough to stay quiet. */
     private static final int INTERVAL = 12;
 
     private PrefixSignatures() {
@@ -33,14 +26,12 @@ public final class PrefixSignatures {
         if (!WastelandConfig.PREFIX_SIGNATURES.get()) {
             return;
         }
-        // Every legendary is named, and checking the name costs nothing. Without this the
-        // lookup below would create an empty persistent-data tag on every mob in the world.
+
+        // cheap filter that avoids creating a data tag on every mob
         if (!entity.hasCustomName()) {
             return;
         }
 
-        // Particles are only worth sending to someone who can see them. Without this, a few
-        // hundred mutated mobs across the world each emit on their own schedule forever.
         double range = WastelandConfig.PARTICLE_RANGE.get();
         if (level.getNearestPlayer(entity, range) == null) {
             return;
@@ -51,7 +42,6 @@ public final class PrefixSignatures {
             return;
         }
 
-        // A mutated legendary keeps its roll's particle but burns hotter alongside it.
         int count = LegendaryData.hasMutated(entity) && WastelandConfig.MUTATION_PARTICLES.get() ? 4 : 2;
         level.sendParticles(prefix.signature(),
                 entity.getX(), entity.getY() + entity.getBbHeight() * 0.6, entity.getZ(),
@@ -64,7 +54,6 @@ public final class PrefixSignatures {
         }
     }
 
-    /** The Vampiric roll shows its steal on the spot, so the drain is visible, not inferred. */
     public static void showLifesteal(LivingEntity attacker) {
         if (!WastelandConfig.PREFIX_SIGNATURES.get() || !(attacker.level() instanceof ServerLevel level)) {
             return;

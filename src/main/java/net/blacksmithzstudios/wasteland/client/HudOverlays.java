@@ -7,14 +7,7 @@ import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/**
- * The single place every overlay is registered.
- *
- * Deliberately one class with one handler: Forge's event bus generates its ASM wrapper from
- * the declaring class's simple name, method name and event type, so two same-named nested
- * classes in one package silently share a wrapper and one overlay registers twice while the
- * other never registers at all.
- */
+// both overlays share one handler because twin nested subscribers once registered the same one twice
 @Mod.EventBusSubscriber(modid = WastelandMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class HudOverlays {
 
