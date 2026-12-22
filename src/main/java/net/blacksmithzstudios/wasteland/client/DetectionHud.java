@@ -51,6 +51,10 @@ public final class DetectionHud {
             return;
         }
 
+        if (ClientDetection.state() == DetectionTracker.UNKNOWN) {
+            return;
+        }
+
         String label;
         int color;
         switch (ClientDetection.state()) {
