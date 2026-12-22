@@ -1,6 +1,5 @@
 package net.blacksmithzstudios.wasteland.legendary;
 
-import com.mojang.logging.LogUtils;
 import net.blacksmithzstudios.wasteland.WastelandConfig;
 import net.blacksmithzstudios.wasteland.WastelandMod;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,12 +27,9 @@ import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import org.slf4j.Logger;
 
 @Mod.EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public class LegendaryHandler {
-
-    private static final Logger LOGGER = LogUtils.getLogger();
 
     /** Roll every hostile mob once, the moment it enters the world. */
     @SubscribeEvent
@@ -156,15 +152,10 @@ public class LegendaryHandler {
     /** Mutation: dropped below half health, a legendary heals to full and powers up. Once. */
     @SubscribeEvent
     public static void onHurt(LivingHurtEvent event) {
-        try {
-            handleHurt(event);
-        } catch (Throwable failure) {
-            LOGGER.error("Mutation handling failed on {}", event.getEntity().getType(), failure);
-        }
-    }
-
-    private static void handleHurt(LivingHurtEvent event) {
         LivingEntity victim = event.getEntity();
+        if (event.getAmount() <= 0.0F) {
+            return;
+        }
 
         if (event.getSource().getEntity() instanceof LivingEntity attacker) {
             applyVampiricLifesteal(attacker, event.getAmount());
