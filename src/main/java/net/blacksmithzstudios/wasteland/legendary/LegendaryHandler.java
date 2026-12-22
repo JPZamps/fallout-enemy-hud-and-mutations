@@ -12,6 +12,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.blacksmithzstudios.wasteland.gear.ArmorLegend;
 import net.blacksmithzstudios.wasteland.gear.GearLegends;
 import net.blacksmithzstudios.wasteland.gear.WeaponLegend;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -165,6 +166,10 @@ public class LegendaryHandler {
         if (victim.level().isClientSide() || !WastelandConfig.MUTATION_ENABLED.get()) {
             return;
         }
+        // slash kill and the void must stay lethal
+        if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return;
+        }
         if (!LegendaryData.isLegendary(victim) || LegendaryData.mutationRolled(victim)) {
             return;
         }
@@ -273,7 +278,7 @@ public class LegendaryHandler {
         }
 
         if (prefix == LegendaryPrefix.EXPLOSIVE
-                && !event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {
+                && !event.getSource().is(DamageTypeTags.IS_EXPLOSION)) {
             // Damage-only blast: no terrain grief.
             entity.level().explode(entity, entity.getX(), entity.getY(), entity.getZ(),
                     3.0F, Level.ExplosionInteraction.NONE);
