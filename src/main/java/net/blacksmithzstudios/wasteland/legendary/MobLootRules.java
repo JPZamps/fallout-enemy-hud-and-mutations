@@ -1,5 +1,6 @@
 package net.blacksmithzstudios.wasteland.legendary;
 
+import com.mojang.logging.LogUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.blacksmithzstudios.wasteland.WastelandConfig;
 import net.minecraft.resources.Identifier;
@@ -8,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +24,8 @@ import java.util.List;
  * typo in one rule should never cost someone their world.
  */
 public final class MobLootRules {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     private MobLootRules() {
     }
@@ -45,6 +49,8 @@ public final class MobLootRules {
                 Rule rule = parse(line);
                 if (rule != null) {
                     built.add(rule);
+                } else {
+                    LOGGER.warn("Ignoring invalid loot rule: {}", line);
                 }
             }
             parsed = List.copyOf(built);
