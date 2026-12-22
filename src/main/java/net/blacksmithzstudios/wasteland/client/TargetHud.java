@@ -46,9 +46,17 @@ public final class TargetHud {
     private static final float DRAIN_SPEED = 0.02F;
 
     private static LivingEntity lastTarget;
+    private static LivingEntity picked;
+    private static int pickedTick = -1;
     private static float displayedFraction;
 
     private TargetHud() {
+    }
+
+    static void reset() {
+        lastTarget = null;
+        picked = null;
+        pickedTick = -1;
     }
 
     /** Registered by {@link HudOverlays}. */
@@ -57,7 +65,11 @@ public final class TargetHud {
         if (minecraft.player == null || minecraft.options.hideGui || minecraft.player.isSpectator()) {
             return;
         }
-        LivingEntity target = pickTarget(minecraft, partialTick);
+        if (minecraft.player.tickCount != pickedTick) {
+            pickedTick = minecraft.player.tickCount;
+            picked = pickTarget(minecraft, partialTick);
+        }
+        LivingEntity target = picked;
         if (target == null || !target.isAlive()) {
             lastTarget = null;
             return;

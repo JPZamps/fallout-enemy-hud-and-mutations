@@ -15,5 +15,6 @@ public final class ClientSession {
     @SubscribeEvent
     public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientDetection.reset();
+        TargetHud.reset();
     }
 }
