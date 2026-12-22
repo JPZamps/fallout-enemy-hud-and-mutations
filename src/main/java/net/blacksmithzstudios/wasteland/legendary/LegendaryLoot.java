@@ -1,9 +1,11 @@
 package net.blacksmithzstudios.wasteland.legendary;
 
 import net.blacksmithzstudios.wasteland.WastelandConfig;
+import net.blacksmithzstudios.wasteland.WastelandNames;
 import net.blacksmithzstudios.wasteland.gear.GearLegends;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
@@ -51,10 +53,11 @@ public final class LegendaryLoot {
             EnchantmentHelper.enchantItem(random, signature, 25 + random.nextInt(15), true);
             overcharge(signature, random, mutated);
 
-            String label = mutated
-                    ? LegendaryData.STAR + " Legendary " + signature.getItem().getDescription().getString()
-                    : prefix.displayName() + " " + signature.getItem().getDescription().getString();
-            signature.setHoverName(Component.literal(label).withStyle(prefix.color()));
+            Component base = signature.getItem().getDescription();
+            MutableComponent label = mutated
+                    ? WastelandNames.marked(LegendaryData.STAR, WastelandNames.legendary(base))
+                    : WastelandNames.modified(prefix.displayName(), base);
+            signature.setHoverName(label.withStyle(prefix.color()));
 
             // The signature piece carries a legendary effect of its own, which also renames it.
             if (WastelandConfig.GEAR_LEGENDS_ENABLED.get()) {
@@ -129,9 +132,8 @@ public final class LegendaryLoot {
             ItemStack signature = new ItemStack(gear.get(random.nextInt(gear.size())));
             EnchantmentHelper.enchantItem(random, signature, 25 + random.nextInt(15), true);
             overcharge(signature, random, false);
-            signature.setHoverName(Component
-                    .literal(EliteRank.SKULL + " " + rank.title() + " "
-                            + signature.getItem().getDescription().getString())
+            signature.setHoverName(WastelandNames.marked(EliteRank.SKULL,
+                            WastelandNames.modified(rank.title(), signature.getItem().getDescription()))
                     .withStyle(rank.color()));
             drops.add(signature);
         }

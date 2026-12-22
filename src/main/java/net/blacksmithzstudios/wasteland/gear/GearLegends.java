@@ -1,7 +1,7 @@
 package net.blacksmithzstudios.wasteland.gear;
 
+import net.blacksmithzstudios.wasteland.WastelandNames;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 
@@ -33,16 +33,14 @@ public final class GearLegends {
     /** Stamps a weapon roll onto a stack and renames it to match. */
     public static void applyWeapon(ItemStack stack, WeaponLegend legend) {
         stack.getOrCreateTag().putString(WEAPON_KEY, legend.name());
-        stack.setHoverName(Component
-                .literal(legend.displayName() + " " + stack.getItem().getDescription().getString())
+        stack.setHoverName(WastelandNames.modified(legend.displayName(), stack.getItem().getDescription())
                 .withStyle(legend.color()));
     }
 
     /** Stamps an armour roll onto a stack and renames it to match. */
     public static void applyArmor(ItemStack stack, ArmorLegend legend) {
         stack.getOrCreateTag().putString(ARMOR_KEY, legend.name());
-        stack.setHoverName(Component
-                .literal(legend.displayName() + " " + stack.getItem().getDescription().getString())
+        stack.setHoverName(WastelandNames.modified(legend.displayName(), stack.getItem().getDescription())
                 .withStyle(legend.color()));
     }
 
