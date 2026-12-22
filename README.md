@@ -13,8 +13,9 @@ dependencies.
 - **Target readout.** Look at a mob within 25 blocks and its name and health appear at the
   top of the screen, in a fixed width bar that shows what was lost rather than shrinking. It
   stops at walls and steps aside for boss bars.
-- **Stealth indicator.** While crouching, HIDDEN, CAUTION or DANGER above the crosshair,
-  with brackets that close in as the nearest threat approaches.
+- **Stealth indicator.** While crouching, HIDDEN, CAUTION or DANGER with brackets that close
+  in as the nearest threat approaches. It can sit above or below the crosshair, at the top of
+  the screen or above the hotbar.
 - **Legendary mobs.** Eight prefixes that change stats and emit a signature particle. Below
   half health they get one chance to mutate: full heal, a power spike and a new name.
 - **Elite ranks.** A separate axis, from Tough up to General, wearing real armour.
@@ -24,16 +25,18 @@ dependencies.
 
 ## Branches
 
-| Branch | Minecraft | Loader | Status |
-|--------|-----------|--------|--------|
-| `mc-1.20.1` | 1.20.1 | Forge 47.4.13 | Released as 0.9.0 |
-| `mc-1.21.1` | 1.21.1 | NeoForge | In progress |
+| Branch | Minecraft | Loader | Java | Latest release |
+|--------|-----------|--------|------|----------------|
+| `mc-1.20.1` | 1.20.1 | Forge 47.4.13 | 17 | 1.1.0 |
+| `mc-1.21.1` | 1.21.1 | NeoForge 21.1.250 | 21 | 1.1.0 |
+| `mc-26.2` | 26.2 | NeoForge 26.2.0.83 | 25 | 1.1.0 |
 
-`main` tracks the most current released branch.
+`main` mirrors the released `mc-1.20.1` branch.
 
 ## Building
 
-Requires JDK 17. The Gradle wrapper handles the rest.
+Requires the JDK listed above for the branch you are on. `org.gradle.java.home` in
+`gradle.properties` points at a local install, so change it to match yours.
 
 ```
 ./gradlew build
@@ -56,6 +59,11 @@ Two files are generated on first launch:
   display.
 
 Every system has its own switch, and colours accept either hex values or Minecraft dye names.
+
+- `detectionPosition` in the client file moves the stealth indicator: `ABOVE_CROSSHAIR`,
+  `BELOW_CROSSHAIR`, `TOP_OF_SCREEN` or `ABOVE_HOTBAR`.
+- `legendariesPersist` in the common file decides whether legendaries stay in the world when
+  players move away. Elites always despawn like ordinary mobs.
 
 ## Testing commands
 
