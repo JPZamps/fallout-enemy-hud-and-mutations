@@ -2,11 +2,13 @@ package net.blacksmithzstudios.wasteland.client;
 
 import net.blacksmithzstudios.wasteland.WastelandClientConfig;
 import net.blacksmithzstudios.wasteland.WastelandColors;
+import net.blacksmithzstudios.wasteland.WastelandNames;
 import net.blacksmithzstudios.wasteland.net.DetectionTracker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 /**
  * Fallout's stealth readout: HIDDEN while the area is clear, CAUTION once hostiles are inside
@@ -55,19 +57,19 @@ public final class DetectionHud {
             return;
         }
 
-        String label;
+        MutableComponent label;
         int color;
         switch (ClientDetection.state()) {
             case DetectionTracker.DANGER -> {
-                label = "DANGER";
+                label = WastelandNames.text("detection.danger", "DANGER");
                 color = WastelandColors.resolve(WastelandClientConfig.DANGER_COLOR, DANGER_FALLBACK);
             }
             case DetectionTracker.CAUTION -> {
-                label = "CAUTION";
+                label = WastelandNames.text("detection.caution", "CAUTION");
                 color = WastelandColors.resolve(WastelandClientConfig.CAUTION_COLOR, CAUTION_FALLBACK);
             }
             default -> {
-                label = "HIDDEN";
+                label = WastelandNames.text("detection.hidden", "HIDDEN");
                 color = WastelandColors.resolve(WastelandClientConfig.HIDDEN_COLOR, HIDDEN_FALLBACK);
             }
         }
@@ -75,7 +77,7 @@ public final class DetectionHud {
         displayedCloseness += (ClientDetection.closeness() - displayedCloseness) * EASE;
         int gap = Math.round(GAP_FAR - (GAP_FAR - GAP_NEAR) * displayedCloseness);
 
-        Component text = Component.literal(label).withStyle(ChatFormatting.BOLD);
+        Component text = label.withStyle(ChatFormatting.BOLD);
         Component open = Component.literal("[").withStyle(ChatFormatting.BOLD);
         Component close = Component.literal("]").withStyle(ChatFormatting.BOLD);
 

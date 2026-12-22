@@ -1,6 +1,8 @@
 package net.blacksmithzstudios.wasteland.gear;
 
+import net.blacksmithzstudios.wasteland.WastelandNames;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -32,8 +34,8 @@ public enum WeaponLegend {
         this.color = color;
     }
 
-    public String displayName() {
-        return displayName;
+    public Component displayName() {
+        return WastelandNames.of("weapon", this, displayName);
     }
 
     public ChatFormatting color() {
