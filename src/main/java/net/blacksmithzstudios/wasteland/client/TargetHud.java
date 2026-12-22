@@ -43,7 +43,8 @@ public final class TargetHud {
     private static final int OUTLINE = 0x99000000;
 
     /** How fast the bar drains toward a new value, in fraction per frame. */
-    private static final float DRAIN_SPEED = 0.02F;
+    private static final float DRAIN_PER_SECOND = 1.2F;
+    private static final FrameTimer TIMER = new FrameTimer();
 
     private static LivingEntity lastTarget;
     private static LivingEntity picked;
@@ -79,12 +80,13 @@ public final class TargetHud {
             return; // bosses already have their own bar
         }
 
+        float elapsed = TIMER.seconds();
         float fraction = Math.max(0.0F, Math.min(1.0F, target.getHealth() / target.getMaxHealth()));
         if (target != lastTarget) {
             lastTarget = target;
             displayedFraction = fraction; // snap when switching targets
         } else if (displayedFraction > fraction) {
-            displayedFraction = Math.max(fraction, displayedFraction - DRAIN_SPEED);
+            displayedFraction = Math.max(fraction, displayedFraction - DRAIN_PER_SECOND * elapsed);
         } else {
             displayedFraction = fraction;
         }
