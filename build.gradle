@@ -8,18 +8,14 @@ version = mod_version
 group = mod_group_id
 
 base {
-    // The jar is named after the mod, not the internal mod_id.
     archivesName = 'FalloutEnemyHUD'
 }
 
-// Minecraft 1.21.1 runs on Java 21.
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
     version = project.neo_version
 
-    // Read-only widening of BossHealthOverlay.events, so the target readout knows how far
-    // to drop below the boss bars.
     accessTransformers.from('src/main/resources/META-INF/accesstransformer.cfg')
 
     runs {
@@ -48,10 +44,8 @@ repositories {
 }
 
 dependencies {
-    // No third-party dependencies: everything is built from vanilla and NeoForge.
 }
 
-// neoforge.mods.toml is a template so the build can substitute the properties below.
 final Map<String, ?> modMetadata = [
         minecraft_version      : minecraft_version,
         minecraft_version_range: minecraft_version_range,
