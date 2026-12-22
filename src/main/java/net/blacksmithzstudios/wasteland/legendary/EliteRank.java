@@ -116,6 +116,7 @@ public enum EliteRank {
     }
 
     public void applyTo(LivingEntity entity, double strength) {
+        removeFrom(entity);
         addMultiplier(entity.getAttribute(Attributes.MAX_HEALTH), HEALTH_ID, "wasteland_elite_health", healthBonus * strength);
         addMultiplier(entity.getAttribute(Attributes.ATTACK_DAMAGE), DAMAGE_ID, "wasteland_elite_damage", damageBonus * strength);
         addFlat(entity.getAttribute(Attributes.ARMOR), ARMOR_ID, "wasteland_elite_armor", armorBonus * strength);
