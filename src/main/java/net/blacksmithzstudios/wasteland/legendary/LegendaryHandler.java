@@ -254,6 +254,5 @@ public class LegendaryHandler {
             entity.level().explode(entity, entity.getX(), entity.getY(), entity.getZ(),
                     3.0F, Level.ExplosionInteraction.NONE);
         }
-
     }
 }
