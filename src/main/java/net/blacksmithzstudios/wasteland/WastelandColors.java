@@ -1,6 +1,6 @@
 package net.blacksmithzstudios.wasteland;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.Locale;
 import java.util.Map;
@@ -35,7 +35,7 @@ public final class WastelandColors {
         return String.join(", ", DYES.keySet().stream().sorted().toList());
     }
 
-    public static int resolve(ModConfigSpec.ConfigValue<String> value, int fallback) {
+    public static int resolve(ForgeConfigSpec.ConfigValue<String> value, int fallback) {
         String raw = value.get();
         if (raw == null) {
             return fallback;

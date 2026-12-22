@@ -9,15 +9,15 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Locale;
 
-@EventBusSubscriber(modid = WastelandMod.MOD_ID)
+@Mod.EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public final class WastelandCommand {
 
     private WastelandCommand() {

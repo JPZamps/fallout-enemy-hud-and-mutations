@@ -7,14 +7,13 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.blacksmithzstudios.wasteland.WastelandMod;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
-import net.neoforged.neoforge.common.damagesource.DamageContainer;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
-@EventBusSubscriber(modid = WastelandMod.MOD_ID)
+@Mod.EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public final class GearEffectHandler {
 
     private static final int WORN_INTERVAL = 20;
@@ -23,12 +22,12 @@ public final class GearEffectHandler {
     }
 
     @SubscribeEvent
-    public static void onDamage(LivingDamageEvent.Pre event) {
+    public static void onHurt(LivingHurtEvent event) {
         if (event.getEntity().level().isClientSide() || !WastelandConfig.GEAR_LEGENDS_ENABLED.get()) {
             return;
         }
         LivingEntity victim = event.getEntity();
-        float amount = event.getNewDamage();
+        float amount = event.getAmount();
         // a shield can still leave a hit of zero here
         if (amount <= 0.0F) {
             return;
@@ -45,20 +44,8 @@ public final class GearEffectHandler {
                 amount = armor.scaleDamage(victim, amount);
             }
         }
-        event.setNewDamage(amount);
-    }
-
-    // side effects wait for post because neoforge throws if the victim dies during pre
-    @SubscribeEvent
-    public static void afterDamage(LivingDamageEvent.Post event) {
-        if (event.getEntity().level().isClientSide() || !WastelandConfig.GEAR_LEGENDS_ENABLED.get()) {
-            return;
-        }
-        float dealt = event.getNewDamage()
-                + event.getReduction(DamageContainer.Reduction.ABSORPTION);
-        if (dealt > 0.0F) {
-            applyEffects(event.getEntity(), event.getSource(), dealt);
-        }
+        event.setAmount(amount);
+        applyEffects(victim, event.getSource(), amount);
     }
 
     private static void applyEffects(LivingEntity victim, DamageSource source, float amount) {
@@ -100,10 +87,8 @@ public final class GearEffectHandler {
     }
 
     @SubscribeEvent
-    public static void onTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof LivingEntity entity)) {
-            return;
-        }
+    public static void onTick(LivingEvent.LivingTickEvent event) {
+        LivingEntity entity = event.getEntity();
         if (entity.level().isClientSide()
                 || entity.tickCount % WORN_INTERVAL != 0
                 || !WastelandConfig.GEAR_LEGENDS_ENABLED.get()) {

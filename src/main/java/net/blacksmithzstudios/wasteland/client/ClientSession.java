@@ -1,12 +1,12 @@
 package net.blacksmithzstudios.wasteland.client;
 
 import net.blacksmithzstudios.wasteland.WastelandMod;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 
-@EventBusSubscriber(modid = WastelandMod.MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = WastelandMod.MOD_ID, value = Dist.CLIENT)
 public final class ClientSession {
 
     private ClientSession() {

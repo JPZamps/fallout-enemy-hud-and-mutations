@@ -21,15 +21,15 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
-@EventBusSubscriber(modid = WastelandMod.MOD_ID)
+@Mod.EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public class LegendaryHandler {
 
     @SubscribeEvent
@@ -137,14 +137,14 @@ public class LegendaryHandler {
     }
 
     @SubscribeEvent
-    public static void onHurt(LivingDamageEvent.Pre event) {
+    public static void onHurt(LivingHurtEvent event) {
         LivingEntity victim = event.getEntity();
-        if (event.getNewDamage() <= 0.0F) {
+        if (event.getAmount() <= 0.0F) {
             return;
         }
 
         if (event.getSource().getEntity() instanceof LivingEntity attacker) {
-            applyVampiricLifesteal(attacker, event.getNewDamage());
+            applyVampiricLifesteal(attacker, event.getAmount());
         }
 
         if (victim.level().isClientSide() || !WastelandConfig.MUTATION_ENABLED.get()) {
@@ -160,7 +160,7 @@ public class LegendaryHandler {
         if (WastelandConfig.MUTATE_ONLY_WHEN_ENGAGED.get() && !isEngagedWithPlayer(victim, event)) {
             return;
         }
-        if (victim.getHealth() - event.getNewDamage() > victim.getMaxHealth() * 0.5F) {
+        if (victim.getHealth() - event.getAmount() > victim.getMaxHealth() * 0.5F) {
             return;
         }
 
@@ -169,7 +169,7 @@ public class LegendaryHandler {
             return;
         }
 
-        event.setNewDamage(0.0F);
+        event.setAmount(0.0F);
         mutate(victim);
     }
 
@@ -193,7 +193,7 @@ public class LegendaryHandler {
         }
     }
 
-    private static boolean isEngagedWithPlayer(LivingEntity victim, LivingDamageEvent.Pre event) {
+    private static boolean isEngagedWithPlayer(LivingEntity victim, LivingHurtEvent event) {
         double range = WastelandConfig.MUTATION_RANGE.get();
 
         if (event.getSource().getEntity() instanceof Player striker) {

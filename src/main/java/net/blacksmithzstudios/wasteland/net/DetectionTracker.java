@@ -6,17 +6,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.network.PacketDistributor;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-@EventBusSubscriber(modid = WastelandMod.MOD_ID)
+@Mod.EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public final class DetectionTracker {
 
     public static final int HIDDEN = 0;
@@ -33,8 +33,8 @@ public final class DetectionTracker {
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
+    public static void onPlayerTick(TickEvent.PlayerTickEvent.Post event) {
+        if (!(event.player instanceof ServerPlayer player)) {
             return;
         }
         int interval = player.isCrouching() ? INTERVAL : STANDING_INTERVAL;
@@ -48,7 +48,8 @@ public final class DetectionTracker {
             return;
         }
         lastSent.put(player.getUUID(), packed);
-        PacketDistributor.sendToPlayer(player, new DetectionPayload(packed / 1000, packed % 1000));
+        WastelandNetwork.CHANNEL.send(new DetectionPayload(packed / 1000, packed % 1000),
+                PacketDistributor.PLAYER.with(player));
     }
 
     @SubscribeEvent
