@@ -29,7 +29,9 @@ dependencies.
 |--------|-----------|--------|------|----------------|
 | `mc-1.20.1` | 1.20.1 | Forge 47.4.13 | 17 | 1.1.0 |
 | `mc-1.21.1` | 1.21.1 | NeoForge 21.1.250 | 21 | 1.1.0 |
+| `mc-1.21.1-forge` | 1.21.1 | Forge 52.1.22 | 21 | not released yet |
 | `mc-26.2` | 26.2 | NeoForge 26.2.0.83 | 25 | 1.1.0 |
+| `mc-26.2-forge` | 26.2 | Forge 65.1.10 | 25 | not released yet |
 
 `main` mirrors the released `mc-1.20.1` branch.
 
