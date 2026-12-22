@@ -10,6 +10,9 @@ public final class LegendaryData {
 
     private static final String PREFIX_KEY = "WastelandLegendary";
     private static final String MUTATED_KEY = "WastelandMutated";
+    private static final String ELITE_KEY = "WastelandElite";
+    private static final String ROLLED_KEY = "WastelandRolled";
+    private static final String MUTATION_ROLLED_KEY = "WastelandMutationRolled";
 
     private LegendaryData() {
     }
@@ -42,14 +45,12 @@ public final class LegendaryData {
     /** True once the entity has been processed, legendary or not, so we only roll once. */
     public static boolean wasRolled(LivingEntity entity) {
         return entity.getPersistentData().contains(PREFIX_KEY)
-                || entity.getPersistentData().getBoolean("WastelandRolled");
+                || entity.getPersistentData().getBoolean(ROLLED_KEY);
     }
 
     public static void markRolled(LivingEntity entity) {
-        entity.getPersistentData().putBoolean("WastelandRolled", true);
+        entity.getPersistentData().putBoolean(ROLLED_KEY, true);
     }
-
-    private static final String ELITE_KEY = "WastelandElite";
 
     public static EliteRank eliteOf(LivingEntity entity) {
         CompoundTag data = entity.getPersistentData();
@@ -69,8 +70,8 @@ public final class LegendaryData {
         data.remove(PREFIX_KEY);
         data.remove(MUTATED_KEY);
         data.remove(ELITE_KEY);
-        data.remove("WastelandMutationRolled");
-        data.remove("WastelandRolled");
+        data.remove(MUTATION_ROLLED_KEY);
+        data.remove(ROLLED_KEY);
 
         LegendaryPrefix.removeFrom(entity);
         EliteRank.removeFrom(entity);
@@ -82,11 +83,11 @@ public final class LegendaryData {
 
     /** Whether the one mutation roll has already been spent on this mob. */
     public static boolean mutationRolled(LivingEntity entity) {
-        return entity.getPersistentData().getBoolean("WastelandMutationRolled");
+        return entity.getPersistentData().getBoolean(MUTATION_ROLLED_KEY);
     }
 
     public static void markMutationRolled(LivingEntity entity) {
-        entity.getPersistentData().putBoolean("WastelandMutationRolled", true);
+        entity.getPersistentData().putBoolean(MUTATION_ROLLED_KEY, true);
     }
 
     /** The star that marks a mutated legendary. U+2605 ships with the vanilla font. */
