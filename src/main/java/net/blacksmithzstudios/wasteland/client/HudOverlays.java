@@ -4,14 +4,14 @@ import net.blacksmithzstudios.wasteland.WastelandClientConfig;
 import net.blacksmithzstudios.wasteland.WastelandMod;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
+import net.minecraftforge.client.gui.overlay.ForgeLayeredDraw;
 
 // both overlays share one handler because twin nested subscribers once registered the same one twice
-@EventBusSubscriber(modid = WastelandMod.MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = WastelandMod.MOD_ID, value = Dist.CLIENT)
 public final class HudOverlays {
 
     private static final Identifier TARGET =
@@ -23,14 +23,16 @@ public final class HudOverlays {
     }
 
     @SubscribeEvent
-    public static void registerOverlays(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, TARGET, (GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) -> {
+    public static void registerOverlays(AddGuiOverlayLayersEvent event) {
+        event.getLayeredDraw().addAbove(ForgeLayeredDraw.PRE_SLEEP_STACK, TARGET, ForgeLayeredDraw.CROSSHAIR,
+                (GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) -> {
             if (WastelandClientConfig.HUD_ENABLED.get()) {
                 TargetHud.render(graphics, graphics.guiWidth(), delta.getGameTimeDeltaPartialTick(false));
             }
         });
 
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, DETECTION, (GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) -> {
+        event.getLayeredDraw().addAbove(ForgeLayeredDraw.PRE_SLEEP_STACK, DETECTION, ForgeLayeredDraw.CROSSHAIR,
+                (GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) -> {
             if (WastelandClientConfig.DETECTION_INDICATOR.get()) {
                 DetectionHud.render(graphics, graphics.guiWidth(), graphics.guiHeight());
             }

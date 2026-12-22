@@ -5,11 +5,11 @@ import net.blacksmithzstudios.wasteland.WastelandMod;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
-@EventBusSubscriber(modid = WastelandMod.MOD_ID)
+@Mod.EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public final class PrefixSignatures {
 
     private static final int INTERVAL = 12;
@@ -18,7 +18,7 @@ public final class PrefixSignatures {
     }
 
     @SubscribeEvent
-    public static void onTick(EntityTickEvent.Post event) {
+    public static void onTick(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof LivingEntity entity)) {
             return;
         }
