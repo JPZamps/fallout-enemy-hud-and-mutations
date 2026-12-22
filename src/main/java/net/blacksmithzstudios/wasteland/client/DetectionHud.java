@@ -19,6 +19,10 @@ import net.minecraft.network.chat.Component;
 public final class DetectionHud {
 
     private static final int ABOVE_CROSSHAIR = 26;
+    private static final int BELOW_CROSSHAIR = 20;
+    private static final int BELOW_TARGET = 6;
+    // clears the hearts, the armour row, the held item name and the action bar
+    private static final int ABOVE_HOTBAR = 80;
     private static final float SCALE = 0.75F;
     private static final int OUTLINE = 0x99000000;
 
@@ -75,7 +79,7 @@ public final class DetectionHud {
         graphics.pose().scale(SCALE, SCALE);
 
         int centreX = Math.round((screenWidth / 2.0F) / SCALE);
-        int y = Math.round((screenHeight / 2.0F - ABOVE_CROSSHAIR) / SCALE);
+        int y = Math.round(top(minecraft, screenHeight) / SCALE);
         int halfLabel = minecraft.font.width(text) / 2;
 
         draw(graphics, text, centreX - halfLabel, y, color);
@@ -83,6 +87,15 @@ public final class DetectionHud {
         draw(graphics, close, centreX + halfLabel + gap, y, color);
 
         graphics.pose().popMatrix();
+    }
+
+    private static float top(Minecraft minecraft, int screenHeight) {
+        return switch (WastelandClientConfig.DETECTION_POSITION.get()) {
+            case ABOVE_CROSSHAIR -> screenHeight / 2.0F - ABOVE_CROSSHAIR;
+            case BELOW_CROSSHAIR -> screenHeight / 2.0F + BELOW_CROSSHAIR;
+            case TOP_OF_SCREEN -> TargetHud.bottom(minecraft) + BELOW_TARGET;
+            case ABOVE_HOTBAR -> screenHeight - ABOVE_HOTBAR;
+        };
     }
 
     /** Draws the glyph with a light black rim on the four cardinal sides. */

@@ -97,14 +97,29 @@ public final class TargetHud {
         drawOutlinedName(graphics, minecraft.font, name.toUpperCase(Locale.ROOT),
                 centreX, topMargin + bossOffset, nameScale, nameColor);
 
-        int barTop = topMargin + bossOffset + Math.round(minecraft.font.lineHeight * nameScale)
-                + WastelandClientConfig.TARGET_NAME_TO_BAR_GAP.get();
+        int barTop = barTop(minecraft, bossOffset);
         int left = centreX - barWidth / 2;
 
         drawBracket(graphics, left, barTop, barWidth, barHeight, barFill);
 
         graphics.fill(left, barTop, left + barWidth, barTop + barHeight, barLost);
         graphics.fill(left, barTop, left + Math.round(barWidth * displayedFraction), barTop + barHeight, barFill);
+    }
+
+    private static int barTop(Minecraft minecraft, int bossOffset) {
+        float nameScale = WastelandClientConfig.TARGET_NAME_SCALE.get().floatValue();
+        return WastelandClientConfig.TARGET_TOP_MARGIN.get() + bossOffset
+                + Math.round(minecraft.font.lineHeight * nameScale)
+                + WastelandClientConfig.TARGET_NAME_TO_BAR_GAP.get();
+    }
+
+    // reserved even with no target so whatever sits below does not jump around
+    static int bottom(Minecraft minecraft) {
+        int bossOffset = bossBarOffset(minecraft);
+        if (!WastelandClientConfig.HUD_ENABLED.get()) {
+            return bossOffset;
+        }
+        return barTop(minecraft, bossOffset) + WastelandClientConfig.TARGET_BAR_HEIGHT.get();
     }
 
     /**
