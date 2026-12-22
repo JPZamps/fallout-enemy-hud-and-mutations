@@ -5,7 +5,7 @@ import net.blacksmithzstudios.wasteland.net.DetectionTracker;
 /** The last detection state the server sent. Client-only. */
 public final class ClientDetection {
 
-    private static int state = DetectionTracker.HIDDEN;
+    private static int state = DetectionTracker.UNKNOWN;
     private static float closeness;
 
     private ClientDetection() {
@@ -14,6 +14,10 @@ public final class ClientDetection {
     public static void set(int newState, int newCloseness) {
         state = newState;
         closeness = Math.max(0.0F, Math.min(1.0F, newCloseness / 100.0F));
+    }
+
+    public static void reset() {
+        set(DetectionTracker.UNKNOWN, 0);
     }
 
     public static int state() {
