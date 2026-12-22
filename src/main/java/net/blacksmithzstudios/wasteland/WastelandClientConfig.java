@@ -11,6 +11,10 @@ import net.minecraftforge.common.ForgeConfigSpec;
  */
 public final class WastelandClientConfig {
 
+    public enum DetectionPosition {
+        ABOVE_CROSSHAIR, BELOW_CROSSHAIR, TOP_OF_SCREEN, ABOVE_HOTBAR
+    }
+
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
     public static final ForgeConfigSpec.BooleanValue HUD_ENABLED;
@@ -18,6 +22,7 @@ public final class WastelandClientConfig {
     public static final ForgeConfigSpec.DoubleValue TARGET_RANGE;
     public static final ForgeConfigSpec.BooleanValue DETECTION_INDICATOR;
     public static final ForgeConfigSpec.BooleanValue DETECTION_ONLY_SNEAKING;
+    public static final ForgeConfigSpec.EnumValue<DetectionPosition> DETECTION_POSITION;
     public static final ForgeConfigSpec.IntValue TARGET_BAR_WIDTH;
     public static final ForgeConfigSpec.IntValue TARGET_BAR_HEIGHT;
     public static final ForgeConfigSpec.IntValue TARGET_TOP_MARGIN;
@@ -67,13 +72,17 @@ public final class WastelandClientConfig {
                 .define("targetNameColor", "FF3B2A");
         BUILDER.pop();
 
-        BUILDER.comment("The stealth readout above the crosshair.").push("detection");
+        BUILDER.comment("The HIDDEN / CAUTION / DANGER stealth readout.").push("detection");
         DETECTION_INDICATOR = BUILDER
                 .comment("Show the HIDDEN / CAUTION / DANGER readout.")
                 .define("detectionIndicator", true);
         DETECTION_ONLY_SNEAKING = BUILDER
                 .comment("Only show it while sneaking, the way Fallout does.")
                 .define("detectionOnlyWhileSneaking", true);
+        DETECTION_POSITION = BUILDER
+                .comment("Where the readout sits. TOP_OF_SCREEN goes below the target health bar",
+                         "and any boss bars, ABOVE_HOTBAR goes above the hearts and item name.")
+                .defineEnum("detectionPosition", DetectionPosition.ABOVE_CROSSHAIR);
         HIDDEN_COLOR = BUILDER.comment("Colour when nothing is nearby.", colourHelp)
                 .define("hiddenColor", "lime");
         CAUTION_COLOR = BUILDER.comment("Colour when hostiles are nearby but unaware.", colourHelp)
