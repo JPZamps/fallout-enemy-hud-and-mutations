@@ -13,12 +13,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.util.RandomSource;
 
-
-
-/**
- * The legendary rolls. Every effect is expressed through vanilla attributes or
- * vanilla behaviour, so nothing here needs a texture, a model or a new item.
- */
 public enum LegendaryPrefix {
 
     MUTATED   ("Mutated",    ChatFormatting.GREEN,       1.5,  0.0,  0.0,  0.0, ParticleTypes.HAPPY_VILLAGER),
@@ -30,7 +24,6 @@ public enum LegendaryPrefix {
     EXPLOSIVE ("Explosive",  ChatFormatting.GOLD,        0.0,  0.4,  0.0,  0.0, ParticleTypes.SMOKE),
     RELENTLESS("Relentless", ChatFormatting.LIGHT_PURPLE,0.8,  0.5,  0.15, 4.0, ParticleTypes.END_ROD);
 
-    /** Fixed ids so the modifiers are idempotent across a save/load cycle. */
     private static final Identifier HEALTH_ID =
             Identifier.fromNamespaceAndPath(WastelandMod.MOD_ID, "wasteland_health");
     private static final Identifier DAMAGE_ID =
@@ -60,7 +53,6 @@ public enum LegendaryPrefix {
         this.signature = signature;
     }
 
-    /** The ambient particle that tells this roll apart in a fight, without any UI. */
     public SimpleParticleType signature() {
         return signature;
     }
@@ -86,10 +78,6 @@ public enum LegendaryPrefix {
         return null;
     }
 
-    /**
-     * @param strength scales every bonus, so one config value and the world difficulty can
-     *                 make legendaries as dangerous as the player wants without retuning each roll
-     */
     public void applyTo(LivingEntity entity, double strength) {
         removeFrom(entity);
         addMultiplier(entity.getAttribute(Attributes.MAX_HEALTH), HEALTH_ID, healthBonus * strength);
@@ -99,7 +87,6 @@ public enum LegendaryPrefix {
         entity.setHealth(entity.getMaxHealth());
     }
 
-    /** Strips every modifier this class applies, so a cleared mob is genuinely ordinary again. */
     public static void removeFrom(LivingEntity entity) {
         removeModifier(entity.getAttribute(Attributes.MAX_HEALTH), HEALTH_ID);
         removeModifier(entity.getAttribute(Attributes.ATTACK_DAMAGE), DAMAGE_ID);

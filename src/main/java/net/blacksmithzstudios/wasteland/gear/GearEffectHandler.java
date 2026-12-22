@@ -13,19 +13,13 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
-/**
- * Runs the legendary gear effects. Everything is driven off the NBT tag on the stack, so it
- * works the same whether the holder is a legendary mob or the player who looted it from one.
- */
 @EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public final class GearEffectHandler {
 
-    /** The four armour slots, since getArmorSlots() is gone in 26.2. */
     private static final EquipmentSlot[] ARMOR_SLOTS = {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
 
-    /** Worn effects are refreshed on a slow tick; the instances they grant outlast the gap. */
     private static final int WORN_INTERVAL = 20;
 
     private GearEffectHandler() {
@@ -110,7 +104,7 @@ public final class GearEffectHandler {
     @SubscribeEvent
     public static void onTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof LivingEntity entity)) {
-            return; // EntityTickEvent fires for every entity, not just living ones
+            return;
         }
         if (entity.level().isClientSide()
                 || entity.tickCount % WORN_INTERVAL != 0

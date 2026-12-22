@@ -16,10 +16,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Works out, on the server, whether anything has noticed the player, and tells their client
- * when the answer changes.
- */
 @EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public final class DetectionTracker {
 
@@ -28,7 +24,6 @@ public final class DetectionTracker {
     public static final int DANGER = 2;
     public static final int UNKNOWN = 3;
 
-    /** Recomputed twice a second: fast enough to feel live, cheap enough to ignore. */
     private static final int INTERVAL = 10;
     private static final int STANDING_INTERVAL = 20;
 
@@ -47,7 +42,6 @@ public final class DetectionTracker {
             return;
         }
 
-        // Packed as state * 1000 + closeness, so a change in either resends.
         int packed = WastelandConfig.DETECTION_ENABLED.get() ? compute(player) : UNKNOWN * 1000;
         Integer previous = lastSent.get(player.getUUID());
         if (previous != null && previous == packed) {
@@ -67,19 +61,10 @@ public final class DetectionTracker {
         lastSent.remove(event.getEntity().getUUID());
     }
 
-    /**
-     * DANGER once something is actually hunting you, CAUTION while hostiles are merely inside
-     * the radius, HIDDEN when the radius is empty. Also reports how close the nearest one is,
-     * which is what makes the brackets close in.
-     *
-     * @return state * 1000 + closeness, where closeness runs 0 (at the edge) to 100 (on top of you)
-     */
     private static int compute(ServerPlayer player) {
         double cautionRange = WastelandConfig.DETECTION_RANGE.get();
         double dangerRange = Math.max(cautionRange, WastelandConfig.DANGER_RANGE.get());
 
-        // Scan out to whichever radius is larger: something can hunt you from well beyond
-        // the distance at which a mob merely standing there is worth a CAUTION.
         AABB box = player.getBoundingBox().inflate(dangerRange);
 
         int state = HIDDEN;
@@ -90,22 +75,18 @@ public final class DetectionTracker {
                 candidate -> candidate.isAlive() && candidate instanceof Enemy)) {
             double distanceSqr = mob.distanceToSqr(player);
 
-            // Being hunted is a danger at any distance inside the wider radius.
             if (mob.getTarget() == player && distanceSqr <= dangerRange * dangerRange) {
                 state = DANGER;
                 nearestHunterSqr = Math.min(nearestHunterSqr, distanceSqr);
                 continue;
             }
 
-            // Otherwise it only counts once it is genuinely close. The box is a cube and the
-            // radius is a sphere, so the corners have to be discarded.
             if (distanceSqr <= cautionRange * cautionRange) {
                 state = Math.max(state, CAUTION);
                 nearestNearbySqr = Math.min(nearestNearbySqr, distanceSqr);
             }
         }
 
-        // The brackets track whatever set the state, measured against that state's own range.
         double nearestSqr = state == DANGER ? nearestHunterSqr : nearestNearbySqr;
         double against = state == DANGER ? dangerRange : cautionRange;
 

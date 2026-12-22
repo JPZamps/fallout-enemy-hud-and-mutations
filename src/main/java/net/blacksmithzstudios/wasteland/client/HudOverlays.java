@@ -10,13 +10,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-/**
- * The single place every overlay is registered.
- *
- * Deliberately one class with one handler: two same-named nested classes in one package
- * silently shared an event wrapper in an earlier version, and one overlay registered twice
- * while the other never registered at all.
- */
+// both overlays share one handler because twin nested subscribers once registered the same one twice
 @EventBusSubscriber(modid = WastelandMod.MOD_ID, value = Dist.CLIENT)
 public final class HudOverlays {
 

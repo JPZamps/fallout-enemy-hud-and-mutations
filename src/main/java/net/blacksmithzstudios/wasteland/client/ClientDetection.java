@@ -2,7 +2,6 @@ package net.blacksmithzstudios.wasteland.client;
 
 import net.blacksmithzstudios.wasteland.net.DetectionTracker;
 
-/** The last detection state the server sent. Client-only. */
 public final class ClientDetection {
 
     private static int state = DetectionTracker.UNKNOWN;
@@ -24,7 +23,6 @@ public final class ClientDetection {
         return state;
     }
 
-    /** 0 at the edge of the detection radius, 1 right on top of the player. */
     public static float closeness() {
         return closeness;
     }

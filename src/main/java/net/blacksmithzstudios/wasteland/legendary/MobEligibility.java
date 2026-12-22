@@ -8,19 +8,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.neoforged.neoforge.common.Tags;
 
-/**
- * Decides which mobs the mod touches.
- *
- * The default is deliberately broad: anything aggressive qualifies, which covers modded
- * mobs too, since hostile mobs from other mods implement the same {@link Enemy} marker.
- * Bosses are excluded so their own boss bar stays the only health readout on screen.
- */
 public final class MobEligibility {
 
     private MobEligibility() {
     }
 
-    /** Bosses draw their own bar; a second one on top would be noise. */
     public static boolean isBoss(LivingEntity entity) {
         EntityType<?> type = entity.getType();
         return type == EntityTypes.ENDER_DRAGON
@@ -28,7 +20,6 @@ public final class MobEligibility {
                 || type.builtInRegistryHolder().is(Tags.EntityTypes.BOSSES);
     }
 
-    /** Whether this mob may be promoted to legendary. */
     public static boolean canBeLegendary(LivingEntity entity) {
         if (!WastelandConfig.INCLUDE_BOSSES.get() && isBoss(entity)) {
             return false;
@@ -43,7 +34,6 @@ public final class MobEligibility {
         }
         return entity instanceof Enemy;
     }
-
 
     private static String idOf(LivingEntity entity) {
         var key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());

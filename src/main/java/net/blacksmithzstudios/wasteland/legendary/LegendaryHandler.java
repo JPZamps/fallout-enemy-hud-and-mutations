@@ -32,25 +32,23 @@ import net.neoforged.fml.common.EventBusSubscriber;
 @EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public class LegendaryHandler {
 
-    /** Roll every hostile mob once, the moment it enters the world. */
     @SubscribeEvent
     public static void onSpawn(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof LivingEntity mob)) {
             return;
         }
-        // Eligibility first: reading persistent data creates a tag on every entity that asks,
-        // and most entities joining a world are never candidates.
+
+        // checked first because reading persistent data creates a tag on every entity
         if (!MobEligibility.canBeLegendary(mob)) {
             return;
         }
         if (LegendaryData.wasRolled(mob)) {
-            return; // already handled, e.g. loaded from disk
+            return;
         }
         LegendaryData.markRolled(mob);
 
         double difficulty = difficultyScale(mob);
 
-        // Elites and legendaries roll independently; a mob can end up both.
         if (WastelandConfig.ELITE_ENABLED.get()
                 && mob.getRandom().nextDouble() < WastelandConfig.ELITE_CHANCE.get() * difficulty) {
             makeElite(mob, EliteRank.roll(mob.getRandom()));
@@ -62,7 +60,6 @@ public class LegendaryHandler {
         }
     }
 
-    /** Promotes an entity to legendary. Shared by natural spawns and the /wasteland command. */
     public static void makeLegendary(LivingEntity entity, LegendaryPrefix prefix) {
         LegendaryData.markRolled(entity);
         LegendaryData.setPrefix(entity, prefix);
@@ -80,14 +77,6 @@ public class LegendaryHandler {
         }
     }
 
-    /**
-     * Gives the mob gear carrying a Fallout-style legendary effect, which it fights with and
-     * always drops.
-     *
-     * Where the mob already holds a weapon the roll is stamped onto that weapon rather than
-     * replacing it: handing a skeleton a sword would leave it with a bow-shaped AI and nothing
-     * to shoot. Only an empty hand gets a new item.
-     */
     private static void armWithLegendaryGear(Mob mob) {
         if (!WastelandConfig.GEAR_LEGENDS_ENABLED.get()) {
             return;
@@ -96,6 +85,7 @@ public class LegendaryHandler {
 
         if (random.nextDouble() < WastelandConfig.LEGEND_WEAPON_CHANCE.get()) {
             ItemStack held = mob.getMainHandItem();
+            // skeletons keep their bow because their ai needs it
             ItemStack weapon = held.isEmpty() ? new ItemStack(Items.IRON_SWORD) : held;
             GearLegends.applyWeapon(weapon, WeaponLegend.roll(random));
             mob.setItemSlot(EquipmentSlot.MAINHAND, weapon);
@@ -112,7 +102,6 @@ public class LegendaryHandler {
         }
     }
 
-    /** Promotes an entity to an elite: a much tougher version of the same mob. */
     public static void makeElite(LivingEntity entity, EliteRank rank) {
         LegendaryData.markRolled(entity);
         LegendaryData.setElite(entity, rank);
@@ -121,13 +110,11 @@ public class LegendaryHandler {
         rename(entity);
     }
 
-    /** Rebuilds the nameplate from whatever the entity currently is. */
     public static void rename(LivingEntity entity) {
         entity.setCustomName(LegendaryData.displayNameOf(entity).withStyle(LegendaryData.colorOf(entity)));
-        entity.setCustomNameVisible(false); // shows on look, like a Fallout target readout
+        entity.setCustomNameVisible(false);
     }
 
-    /** Harder worlds make more of them, and make them hit harder. */
     public static double difficultyScale(LivingEntity entity) {
         return switch (entity.level().getDifficulty()) {
             case PEACEFUL, EASY -> WastelandConfig.EASY_SCALE.get();
@@ -149,7 +136,6 @@ public class LegendaryHandler {
         };
     }
 
-    /** Mutation: dropped below half health, a legendary heals to full and powers up. Once. */
     @SubscribeEvent
     public static void onHurt(LivingDamageEvent.Pre event) {
         LivingEntity victim = event.getEntity();
@@ -178,7 +164,6 @@ public class LegendaryHandler {
             return;
         }
 
-        // Spend the single roll here, win or lose, so a mob that failed never rolls again.
         LegendaryData.markMutationRolled(victim);
         if (victim.getRandom().nextDouble() >= WastelandConfig.MUTATION_CHANCE.get()) {
             return;
@@ -188,7 +173,6 @@ public class LegendaryHandler {
         mutate(victim);
     }
 
-    /** The Fallout mutation: full heal plus a power spike, once per lifetime. */
     public static void mutate(LivingEntity victim) {
         LegendaryData.markMutated(victim);
         LegendaryData.markMutationRolled(victim);
@@ -209,10 +193,6 @@ public class LegendaryHandler {
         }
     }
 
-    /**
-     * A legendary may only turn while a player is genuinely in the fight: the player either
-     * struck the blow or is being hunted, and is close enough to witness it either way.
-     */
     private static boolean isEngagedWithPlayer(LivingEntity victim, LivingDamageEvent.Pre event) {
         double range = WastelandConfig.MUTATION_RANGE.get();
 
@@ -233,10 +213,6 @@ public class LegendaryHandler {
         PrefixSignatures.showLifesteal(attacker);
     }
 
-    /**
-     * A tougher enemy is worth more experience. Without this an elite that took five times
-     * as long to kill awards exactly what an ordinary one would.
-     */
     @SubscribeEvent
     public static void onExperienceDrop(LivingExperienceDropEvent event) {
         if (!WastelandConfig.BONUS_EXPERIENCE.get()) {
@@ -258,7 +234,6 @@ public class LegendaryHandler {
         }
     }
 
-    /** The Explosive roll's parting gift. Loot is handled by the loot modifier. */
     // last in line so a death another mod cancels drops nothing
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDeath(LivingDeathEvent event) {
@@ -266,8 +241,7 @@ public class LegendaryHandler {
         if (entity.level().isClientSide()) {
             return;
         }
-        // Before the early exit: a boss need not be legendary to be worth looting, and the
-        // dragon is unreachable through the loot table in any case.
+
         BossSpoils.dropFor(entity);
 
         LegendaryPrefix prefix = LegendaryData.prefixOf(entity);
@@ -277,11 +251,9 @@ public class LegendaryHandler {
 
         if (prefix == LegendaryPrefix.EXPLOSIVE
                 && !event.getSource().is(DamageTypeTags.IS_EXPLOSION)) {
-            // Damage-only blast: no terrain grief.
             entity.level().explode(entity, entity.getX(), entity.getY(), entity.getZ(),
                     3.0F, Level.ExplosionInteraction.NONE);
         }
 
-        // Loot itself is added by LegendaryLootModifier, through the mob's own loot table.
     }
 }

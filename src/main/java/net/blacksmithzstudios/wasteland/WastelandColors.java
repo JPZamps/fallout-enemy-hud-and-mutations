@@ -6,17 +6,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Colour options for the HUD.
- *
- * A colour may be written either as RRGGBB hex or as one of Minecraft's sixteen dye names,
- * so the config reads like the game rather than like a stylesheet. Parsed values are cached:
- * the HUD asks for three colours on every frame, and re-parsing a string at that rate is
- * pointless work.
- */
 public final class WastelandColors {
 
-    /** The sixteen vanilla dyes, at their item colours. */
     private static final Map<String, Integer> DYES = Map.ofEntries(
             Map.entry("white", 0xF9FFFE),
             Map.entry("orange", 0xF9801D),
@@ -40,17 +31,10 @@ public final class WastelandColors {
     private WastelandColors() {
     }
 
-    /** The dye names, for the config comment, so the options are discoverable in the file. */
     public static String dyeList() {
         return String.join(", ", DYES.keySet().stream().sorted().toList());
     }
 
-    /**
-     * Resolves a config colour to an opaque ARGB int.
-     *
-     * @param fallback used when the value is neither a dye name nor valid hex, so a typo
-     *                 costs the reader a wrong colour rather than a crash
-     */
     public static int resolve(ModConfigSpec.ConfigValue<String> value, int fallback) {
         String raw = value.get();
         if (raw == null) {
