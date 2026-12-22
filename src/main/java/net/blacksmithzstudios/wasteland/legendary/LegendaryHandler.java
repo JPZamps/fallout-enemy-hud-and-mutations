@@ -1,6 +1,5 @@
 package net.blacksmithzstudios.wasteland.legendary;
 
-import com.mojang.logging.LogUtils;
 import net.blacksmithzstudios.wasteland.WastelandConfig;
 import net.blacksmithzstudios.wasteland.WastelandMod;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,15 +24,12 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import org.slf4j.Logger;
 
 @EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public class LegendaryHandler {
-
-    private static final Logger LOGGER = LogUtils.getLogger();
 
     /** Roll every hostile mob once, the moment it enters the world. */
     @SubscribeEvent
@@ -155,19 +151,14 @@ public class LegendaryHandler {
 
     /** Mutation: dropped below half health, a legendary heals to full and powers up. Once. */
     @SubscribeEvent
-    public static void onHurt(LivingIncomingDamageEvent event) {
-        try {
-            handleHurt(event);
-        } catch (Throwable failure) {
-            LOGGER.error("Mutation handling failed on {}", event.getEntity().getType(), failure);
-        }
-    }
-
-    private static void handleHurt(LivingIncomingDamageEvent event) {
+    public static void onHurt(LivingDamageEvent.Pre event) {
         LivingEntity victim = event.getEntity();
+        if (event.getNewDamage() <= 0.0F) {
+            return;
+        }
 
         if (event.getSource().getEntity() instanceof LivingEntity attacker) {
-            applyVampiricLifesteal(attacker, event.getAmount());
+            applyVampiricLifesteal(attacker, event.getNewDamage());
         }
 
         if (victim.level().isClientSide() || !WastelandConfig.MUTATION_ENABLED.get()) {
@@ -179,7 +170,7 @@ public class LegendaryHandler {
         if (WastelandConfig.MUTATE_ONLY_WHEN_ENGAGED.get() && !isEngagedWithPlayer(victim, event)) {
             return;
         }
-        if (victim.getHealth() - event.getAmount() > victim.getMaxHealth() * 0.5F) {
+        if (victim.getHealth() - event.getNewDamage() > victim.getMaxHealth() * 0.5F) {
             return;
         }
 
@@ -189,7 +180,7 @@ public class LegendaryHandler {
             return;
         }
 
-        event.setAmount(0.0F);
+        event.setNewDamage(0.0F);
         mutate(victim);
     }
 
@@ -218,7 +209,7 @@ public class LegendaryHandler {
      * A legendary may only turn while a player is genuinely in the fight: the player either
      * struck the blow or is being hunted, and is close enough to witness it either way.
      */
-    private static boolean isEngagedWithPlayer(LivingEntity victim, LivingIncomingDamageEvent event) {
+    private static boolean isEngagedWithPlayer(LivingEntity victim, LivingDamageEvent.Pre event) {
         double range = WastelandConfig.MUTATION_RANGE.get();
 
         if (event.getSource().getEntity() instanceof Player striker) {
