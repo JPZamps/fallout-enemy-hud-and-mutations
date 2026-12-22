@@ -30,6 +30,7 @@ public final class DetectionTracker {
 
     /** Recomputed twice a second: fast enough to feel live, cheap enough to ignore. */
     private static final int INTERVAL = 10;
+    private static final int STANDING_INTERVAL = 20;
 
     private static final Map<UUID, Integer> lastSent = new HashMap<>();
 
@@ -41,7 +42,8 @@ public final class DetectionTracker {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
             return;
         }
-        if (player.tickCount % INTERVAL != 0) {
+        int interval = player.isCrouching() ? INTERVAL : STANDING_INTERVAL;
+        if (player.tickCount % interval != 0) {
             return;
         }
 
