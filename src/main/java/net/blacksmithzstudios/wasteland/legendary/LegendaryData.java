@@ -59,7 +59,10 @@ public final class LegendaryData {
     }
 
     /** Removes every trace of the mod from an entity: tags, modifiers, glow and name. */
-    public static void clear(LivingEntity entity) {
+    public static boolean clear(LivingEntity entity) {
+        if (prefixOf(entity) == null && eliteOf(entity) == null) {
+            return false;
+        }
         CompoundTag data = entity.getPersistentData();
         data.remove(PREFIX_KEY);
         data.remove(MUTATED_KEY);
@@ -72,6 +75,7 @@ public final class LegendaryData {
         entity.removeEffect(net.minecraft.world.effect.MobEffects.GLOWING);
         entity.setCustomName(null);
         entity.setCustomNameVisible(false);
+        return true;
     }
 
     /** Whether the one mutation roll has already been spent on this mob. */

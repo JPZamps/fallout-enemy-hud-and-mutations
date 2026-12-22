@@ -113,8 +113,9 @@ public final class WastelandCommand {
     private static int clear(CommandContext<CommandSourceStack> context) {
         int affected = 0;
         for (LivingEntity entity : livingTargets(context)) {
-            LegendaryData.clear(entity);
-            affected++;
+            if (LegendaryData.clear(entity)) {
+                affected++;
+            }
         }
         return report(context, affected, "cleared");
     }
