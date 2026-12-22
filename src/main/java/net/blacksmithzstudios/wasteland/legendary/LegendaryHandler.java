@@ -76,7 +76,9 @@ public class LegendaryHandler {
             entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, MobEffectInstance.INFINITE_DURATION, 0, false, false));
         }
         if (entity instanceof Mob mob) {
-            mob.setPersistenceRequired();
+            if (WastelandConfig.LEGENDARIES_PERSIST.get()) {
+                mob.setPersistenceRequired();
+            }
             armWithLegendaryGear(mob);
         }
     }
@@ -120,9 +122,6 @@ public class LegendaryHandler {
         rank.applyTo(entity, WastelandConfig.ELITE_STRENGTH.get() * difficultyScale(entity));
 
         rename(entity);
-        if (entity instanceof Mob mob) {
-            mob.setPersistenceRequired();
-        }
     }
 
     /** Rebuilds the nameplate from whatever the entity currently is. */
