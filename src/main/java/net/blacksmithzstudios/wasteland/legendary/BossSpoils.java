@@ -1,6 +1,7 @@
 package net.blacksmithzstudios.wasteland.legendary;
 
 import net.blacksmithzstudios.wasteland.WastelandConfig;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -8,7 +9,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +29,10 @@ public final class BossSpoils {
 
     public static void dropFor(LivingEntity entity) {
         if (!WastelandConfig.BOSS_SPOILS_ENABLED.get() || !MobEligibility.isBoss(entity)) {
+            return;
+        }
+
+        if (!(entity.level() instanceof ServerLevel level) || !level.getGameRules().get(GameRules.MOB_DROPS)) {
             return;
         }
 
@@ -55,7 +60,6 @@ public final class BossSpoils {
             multiplier = LegendaryData.hasMutated(entity) ? 3 : 2;
         }
 
-        Level level = entity.level();
         for (ItemStack stack : drops) {
             for (int i = 0; i < multiplier; i++) {
                 level.addFreshEntity(new ItemEntity(level,
