@@ -15,6 +15,7 @@ public class WastelandConfig {
     // ---- mutation ----
     public static final ForgeConfigSpec.BooleanValue LEGENDARY_ENABLED;
     public static final ForgeConfigSpec.DoubleValue LEGENDARY_CHANCE;
+    public static final ForgeConfigSpec.BooleanValue LEGENDARIES_PERSIST;
     public static final ForgeConfigSpec.BooleanValue MUTATION_ENABLED;
     public static final ForgeConfigSpec.DoubleValue MUTATION_CHANCE;
     public static final ForgeConfigSpec.BooleanValue MUTATE_ONLY_WHEN_ENGAGED;
@@ -77,6 +78,11 @@ public class WastelandConfig {
         LEGENDARY_CHANCE = BUILDER
                 .comment("Chance for an eligible mob to spawn legendary.")
                 .defineInRange("legendaryChance", 0.04, 0.0, 1.0);
+        LEGENDARIES_PERSIST = BUILDER
+                .comment("Keep legendaries from despawning when players move away.",
+                         "They do not count towards the mob cap, so turn this off if a",
+                         "long running world fills up with them.")
+                .define("legendariesPersist", true);
         MUTATION_ENABLED = BUILDER
                 .comment("Master switch for the mutation mechanic.")
                 .define("mutationEnabled", true);
