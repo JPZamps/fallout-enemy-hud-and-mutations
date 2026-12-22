@@ -26,6 +26,7 @@ public final class DetectionTracker {
     public static final int HIDDEN = 0;
     public static final int CAUTION = 1;
     public static final int DANGER = 2;
+    public static final int UNKNOWN = 3;
 
     /** Recomputed twice a second: fast enough to feel live, cheap enough to ignore. */
     private static final int INTERVAL = 10;
@@ -40,12 +41,12 @@ public final class DetectionTracker {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
             return;
         }
-        if (player.tickCount % INTERVAL != 0 || !WastelandConfig.DETECTION_ENABLED.get()) {
+        if (player.tickCount % INTERVAL != 0) {
             return;
         }
 
         // Packed as state * 1000 + closeness, so a change in either resends.
-        int packed = compute(player);
+        int packed = WastelandConfig.DETECTION_ENABLED.get() ? compute(player) : UNKNOWN * 1000;
         Integer previous = lastSent.get(player.getUUID());
         if (previous != null && previous == packed) {
             return;
@@ -53,6 +54,11 @@ public final class DetectionTracker {
         lastSent.put(player.getUUID(), packed);
         WastelandNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new DetectionPacket(packed / 1000, packed % 1000));
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        lastSent.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent
