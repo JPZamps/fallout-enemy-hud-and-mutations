@@ -14,6 +14,8 @@ import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 /**
  * Adds legendary and elite rewards through the loot table rather than by spawning items on
  * death.
@@ -51,13 +53,12 @@ public class LegendaryLootModifier extends LootModifier {
             return loot;
         }
 
-        // Rolled first: a plain boss is neither legendary nor elite, and would never reach
-        // the rest of this method.
-        loot.addAll(DimensionSpoils.roll(entity, context.getRandom()));
+        List<ItemStack> spoils = DimensionSpoils.roll(entity, context.getRandom());
 
         LegendaryPrefix prefix = LegendaryData.prefixOf(entity);
         EliteRank elite = LegendaryData.eliteOf(entity);
         if (prefix == null && elite == null) {
+            loot.addAll(spoils);
             return loot;
         }
 
@@ -80,6 +81,8 @@ public class LegendaryLootModifier extends LootModifier {
                 }
             }
         }
+        // added after the copies so a high rank does not multiply netherite
+        loot.addAll(spoils);
 
         var registries = context.getLevel().registryAccess();
         var random = context.getRandom();
