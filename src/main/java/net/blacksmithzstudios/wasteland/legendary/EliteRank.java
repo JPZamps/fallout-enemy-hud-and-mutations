@@ -17,16 +17,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-
-
-/**
- * Higher-level enemies, the way Fallout marks something well above your level: far more
- * health, real gear, and a skull beside the name.
- *
- * This is a separate axis from the legendary prefixes. An elite is simply a tougher version
- * of the same mob - it does not mutate on its own, so the danger is raw stats rather than a
- * mid-fight transformation.
- */
 public enum EliteRank {
 
     TOUGH      ("Tough",      ChatFormatting.WHITE,        1.6, 1.20,  2.0, 30),
@@ -38,7 +28,6 @@ public enum EliteRank {
     WARLORD    ("Warlord",    ChatFormatting.RED,          5.4, 2.50, 14.0,  3),
     GENERAL    ("General",    ChatFormatting.DARK_RED,     6.2, 2.80, 16.0,  2);
 
-    /** The skull Fallout puts beside an enemy far above your level. U+2620. */
     public static final String SKULL = "☠";
 
     private static final ResourceLocation HEALTH_ID =
@@ -71,25 +60,18 @@ public enum EliteRank {
         return WastelandNames.of("rank", this, title);
     }
 
-    /**
-     * How many times the mob's own drops are repeated. A rank that took five times as long
-     * to kill should not pay out like an ordinary one.
-     */
     public int lootCopies() {
         return 2 + ordinal() / 2;
     }
 
-    /** Extra supply rolls on top, growing with the rank. */
     public int supplyRolls() {
         return 1 + ordinal() / 2;
     }
 
-    /** Experience scales with the rank too, for the same reason. */
     public float experienceMultiplier() {
         return 1.5F + ordinal() * 0.5F;
     }
 
-    /** Only the upper ranks are worth a signature piece of gear. */
     public boolean dropsSignatureGear() {
         return ordinal() >= ELITE.ordinal();
     }
@@ -98,7 +80,6 @@ public enum EliteRank {
         return color;
     }
 
-    /** Weighted roll: a Tough is common, a General is something you tell people about. */
     public static EliteRank roll(RandomSource random) {
         int total = 0;
         for (EliteRank rank : values()) {
@@ -128,7 +109,7 @@ public enum EliteRank {
         addMultiplier(entity.getAttribute(Attributes.MAX_HEALTH), HEALTH_ID, healthBonus * strength);
         addMultiplier(entity.getAttribute(Attributes.ATTACK_DAMAGE), DAMAGE_ID, damageBonus * strength);
         addFlat(entity.getAttribute(Attributes.ARMOR), ARMOR_ID, armorBonus * strength);
-        // Heavier enemies should not be trivially chain-knocked away from you.
+
         addFlat(entity.getAttribute(Attributes.KNOCKBACK_RESISTANCE), KNOCKBACK_ID, Math.min(0.8, 0.15 * (ordinal() + 1)));
         entity.setHealth(entity.getMaxHealth());
 
@@ -145,7 +126,6 @@ public enum EliteRank {
         entity.setHealth(Math.min(entity.getHealth(), entity.getMaxHealth()));
     }
 
-    /** Real armour, so the rank is visible before the first hit lands. */
     private void equip(Mob mob) {
         if (!WastelandConfig.ELITE_GEAR.get()) {
             return;
@@ -159,7 +139,6 @@ public enum EliteRank {
         }
     }
 
-    /** Never overwrite what the mob already carries - that is how skeletons lose their bows. */
     private static void putIfEmpty(Mob mob, EquipmentSlot slot, Item item) {
         if (mob.getItemBySlot(slot).isEmpty()) {
             mob.setItemSlot(slot, new ItemStack(item));

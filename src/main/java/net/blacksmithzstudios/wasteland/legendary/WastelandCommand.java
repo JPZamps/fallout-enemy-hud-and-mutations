@@ -17,13 +17,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Locale;
 
-/**
- * Testing aids:
- *   /mutate &lt;targets&gt;                      - fire the mutation immediately
- *   /mutate legendary &lt;targets&gt; [prefix]   - promote mobs, random roll if no prefix given
- *   /mutate elite &lt;targets&gt; [rank]         - promote mobs to a higher-level elite
- *   /mutate clear &lt;targets&gt;                - strip every trace back off
- */
 @EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public final class WastelandCommand {
 
@@ -125,8 +118,8 @@ public final class WastelandCommand {
             return EntityArgument.getEntities(context, "targets").stream()
                     .filter(LivingEntity.class::isInstance)
                     .map(LivingEntity.class::cast)
-                    // Never a player: promoting one would rename them and stack permanent
-                    // attribute modifiers onto their profile.
+
+                    // promoting a player would leave permanent modifiers on them
                     .filter(entity -> !(entity instanceof net.minecraft.world.entity.player.Player))
                     .toList();
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException noMatch) {

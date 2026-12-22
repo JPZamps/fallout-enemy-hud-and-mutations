@@ -5,7 +5,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.LivingEntity;
 
-/** Legendary state lives in the entity's Forge persistent data, so it survives save/load. */
 public final class LegendaryData {
 
     private static final String PREFIX_KEY = "WastelandLegendary";
@@ -33,7 +32,6 @@ public final class LegendaryData {
         entity.getPersistentData().putString(PREFIX_KEY, prefix.name());
     }
 
-    /** A legendary mutates exactly once per lifetime, as in Fallout. */
     public static boolean hasMutated(LivingEntity entity) {
         return entity.getPersistentData().getBoolean(MUTATED_KEY);
     }
@@ -42,7 +40,6 @@ public final class LegendaryData {
         entity.getPersistentData().putBoolean(MUTATED_KEY, true);
     }
 
-    /** True once the entity has been processed, legendary or not, so we only roll once. */
     public static boolean wasRolled(LivingEntity entity) {
         return entity.getPersistentData().contains(PREFIX_KEY)
                 || entity.getPersistentData().getBoolean(ROLLED_KEY);
@@ -61,7 +58,6 @@ public final class LegendaryData {
         entity.getPersistentData().putString(ELITE_KEY, rank.name());
     }
 
-    /** Removes every trace of the mod from an entity: tags, modifiers, glow and name. */
     public static boolean clear(LivingEntity entity) {
         if (prefixOf(entity) == null && eliteOf(entity) == null) {
             return false;
@@ -81,7 +77,6 @@ public final class LegendaryData {
         return true;
     }
 
-    /** Whether the one mutation roll has already been spent on this mob. */
     public static boolean mutationRolled(LivingEntity entity) {
         return entity.getPersistentData().getBoolean(MUTATION_ROLLED_KEY);
     }
@@ -90,14 +85,8 @@ public final class LegendaryData {
         entity.getPersistentData().putBoolean(MUTATION_ROLLED_KEY, true);
     }
 
-    /** The star that marks a mutated legendary. U+2605 ships with the vanilla font. */
     public static final String STAR = "★";
 
-    /**
-     * What the target readout and the entity nameplate should say: the plain mob name,
-     * the prefixed name once it is legendary, or the starred Legendary name once it has
-     * mutated.
-     */
     public static MutableComponent displayNameOf(LivingEntity entity) {
         LegendaryPrefix prefix = prefixOf(entity);
         EliteRank elite = eliteOf(entity);
@@ -116,7 +105,6 @@ public final class LegendaryData {
         return elite != null ? WastelandNames.marked(EliteRank.SKULL, name) : name;
     }
 
-    /** The colour the name should carry: the elite rank wins, then the prefix. */
     public static net.minecraft.ChatFormatting colorOf(LivingEntity entity) {
         EliteRank elite = eliteOf(entity);
         if (elite != null && !hasMutated(entity)) {

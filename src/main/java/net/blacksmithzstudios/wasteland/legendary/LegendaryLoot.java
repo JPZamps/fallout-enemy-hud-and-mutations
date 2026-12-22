@@ -24,25 +24,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Legendary drops are ordinary items - vanilla or modded, whatever the config lists -
- * made interesting by the roll: an over-enchanted piece of gear plus a handful of supplies.
- */
 public final class LegendaryLoot {
 
-    /** How many enchantments a signature piece carries at most. */
     private static final int MAX_ENCHANTMENTS = 4;
 
     private LegendaryLoot() {
     }
 
-    /**
-     * Builds the legendary reward. Returned rather than spawned, so it can be handed to the
-     * loot table by {@link LegendaryLootModifier} and pass through every other loot hook.
-     *
-     * A legendary that survived long enough to mutate is worth twice as much: two signature
-     * pieces instead of one, and double the supply rolls.
-     */
     public static List<ItemStack> buildDrops(RegistryAccess registries, RandomSource random,
                                              LegendaryPrefix prefix, int rolls, boolean mutated) {
         List<ItemStack> drops = new ArrayList<>();
@@ -63,7 +51,6 @@ public final class LegendaryLoot {
                     : WastelandNames.modified(prefix.displayName(), base);
             signature.set(DataComponents.CUSTOM_NAME, label.withStyle(prefix.color()));
 
-            // The signature piece carries a legendary effect of its own, which also renames it.
             if (WastelandConfig.GEAR_LEGENDS_ENABLED.get()) {
                 GearLegends.applyRandom(signature, random, signature.getItem() instanceof ArmorItem);
             }
@@ -77,10 +64,6 @@ public final class LegendaryLoot {
         return drops;
     }
 
-    /**
-     * Supplies for an elite kill, scaled by rank, plus a signature piece for the upper ranks.
-     * Elites are a separate axis from the legendary prefixes, so they pay out on their own.
-     */
     public static List<ItemStack> buildEliteDrops(RegistryAccess registries, RandomSource random,
                                                   EliteRank rank, boolean withSignature) {
         List<ItemStack> drops = new ArrayList<>();
@@ -103,14 +86,6 @@ public final class LegendaryLoot {
         return drops;
     }
 
-    /**
-     * Enchants a piece past the vanilla ceiling: Protection VI, Sharpness VII and the like,
-     * levels no enchanting table or anvil can reach.
-     *
-     * Since 1.21 enchantments are data driven, so rather than asking vanilla to roll a set we
-     * pick from the registry ourselves. That keeps the over-levelling honest, respects each
-     * enchantment's own compatibility rules, and picks up enchantments from other mods for free.
-     */
     private static void enchantBeyondVanilla(ItemStack stack, RegistryAccess registries,
                                              RandomSource random, boolean mutated) {
         HolderLookup.RegistryLookup<Enchantment> lookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
@@ -127,7 +102,7 @@ public final class LegendaryLoot {
         int wanted = 1 + random.nextInt(MAX_ENCHANTMENTS);
         while (chosen.size() < wanted && !candidates.isEmpty()) {
             Holder<Enchantment> pick = candidates.remove(random.nextInt(candidates.size()));
-            // Vanilla decides what may sit alongside what; Sharpness and Smite still exclude.
+
             if (chosen.stream().allMatch(other -> Enchantment.areCompatible(other, pick))) {
                 chosen.add(pick);
             }
@@ -150,7 +125,6 @@ public final class LegendaryLoot {
     private static List<? extends String> supplySource;
     private static List<Item> supplyCache = List.of();
 
-    /** Resolves the gear pool once per config load rather than on every kill. */
     private static synchronized List<Item> gearPool() {
         List<? extends String> configured = WastelandConfig.GEAR_ITEMS.get();
         if (configured != gearSource) {
@@ -169,7 +143,6 @@ public final class LegendaryLoot {
         return supplyCache;
     }
 
-    /** Turns configured registry ids into items, quietly skipping ones no mod provides. */
     static List<Item> resolvePool(List<? extends String> ids, Item fallback) {
         List<Item> items = new ArrayList<>();
         for (String id : ids) {

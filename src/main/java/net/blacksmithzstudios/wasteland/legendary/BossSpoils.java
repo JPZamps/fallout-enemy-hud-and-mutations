@@ -14,14 +14,7 @@ import net.minecraft.world.level.GameRules;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * What a boss leaves behind, spawned directly rather than added to a loot table.
- *
- * This exists because the Ender Dragon rolls no loot table whatsoever: everything the loot
- * modifier does is invisible to it. The Wither does roll one, but it holds only the nether
- * star, and a Wither is a creature of the Nether no matter which dimension you drag it into,
- * so its rewards ignore where it died.
- */
+// spawned directly because the ender dragon rolls no loot table
 public final class BossSpoils {
 
     private BossSpoils() {
@@ -51,10 +44,9 @@ public final class BossSpoils {
                 drops.add(new ItemStack(pool.get(random.nextInt(pool.size())), 1 + random.nextInt(2)));
             }
         } else {
-            return; // a modded boss: leave its own rewards alone
+            return;
         }
 
-        // A legendary boss is worth more, and one that mutated more still.
         int multiplier = 1;
         if (LegendaryData.prefixOf(entity) != null) {
             multiplier = LegendaryData.hasMutated(entity) ? 3 : 2;

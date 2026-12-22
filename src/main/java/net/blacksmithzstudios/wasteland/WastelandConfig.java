@@ -4,15 +4,10 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
 
-/**
- * Grouped into sections so the generated TOML stays readable: mutation rules, loot tables,
- * which mobs take part, and the HUD's appearance.
- */
 public class WastelandConfig {
 
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
-    // ---- mutation ----
     public static final ModConfigSpec.BooleanValue LEGENDARY_ENABLED;
     public static final ModConfigSpec.DoubleValue LEGENDARY_CHANCE;
     public static final ModConfigSpec.BooleanValue LEGENDARIES_PERSIST;
@@ -29,13 +24,11 @@ public class WastelandConfig {
     public static final ModConfigSpec.DoubleValue NORMAL_SCALE;
     public static final ModConfigSpec.DoubleValue HARD_SCALE;
 
-    // ---- elite ----
     public static final ModConfigSpec.BooleanValue ELITE_ENABLED;
     public static final ModConfigSpec.DoubleValue ELITE_CHANCE;
     public static final ModConfigSpec.DoubleValue ELITE_STRENGTH;
     public static final ModConfigSpec.BooleanValue ELITE_GEAR;
 
-    // ---- loot ----
     public static final ModConfigSpec.BooleanValue LOOT_ENABLED;
     public static final ModConfigSpec.IntValue BONUS_LOOT_ROLLS;
     public static final ModConfigSpec.BooleanValue OVERCHARGED_ENCHANTMENTS;
@@ -54,17 +47,14 @@ public class WastelandConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> SUPPLY_ITEMS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> MOB_LOOT_RULES;
 
-    // ---- gear ----
     public static final ModConfigSpec.BooleanValue GEAR_LEGENDS_ENABLED;
     public static final ModConfigSpec.DoubleValue LEGEND_WEAPON_CHANCE;
     public static final ModConfigSpec.DoubleValue LEGEND_ARMOR_CHANCE;
 
-    // ---- mobs ----
     public static final ModConfigSpec.BooleanValue INCLUDE_BOSSES;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> MOB_BLACKLIST;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> EXTRA_MOBS;
 
-    // ---- detection (server side) ----
     public static final ModConfigSpec.BooleanValue DETECTION_ENABLED;
     public static final ModConfigSpec.DoubleValue DETECTION_RANGE;
     public static final ModConfigSpec.DoubleValue DANGER_RANGE;

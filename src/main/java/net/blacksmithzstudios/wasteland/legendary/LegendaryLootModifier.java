@@ -16,14 +16,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-/**
- * Adds legendary and elite rewards through the loot table rather than by spawning items on
- * death.
- *
- * Going through the table is what makes the mod cooperate with everything else installed:
- * Looting, other mods' loot modifiers and datapack overrides all see these drops, and the
- * multipliers below apply to whatever a modded mob normally drops, not just to our own items.
- */
 public class LegendaryLootModifier extends LootModifier {
 
     public static final MapCodec<LegendaryLootModifier> CODEC = RecordCodecBuilder.mapCodec(
@@ -44,10 +36,7 @@ public class LegendaryLootModifier extends LootModifier {
             return loot;
         }
 
-        // Every loot table runs through here, not just the ones rolled on death. A block
-        // destroyed by the Wither rolls its own table with THIS_ENTITY set to the Wither,
-        // which made a legendary Wither rain legendary loot with every block it broke.
-        // Only a death has a damage source.
+        // blocks broken by a wither also roll with the wither as the entity but only deaths have a source
         if (context.getParamOrNull(LootContextParams.DAMAGE_SOURCE) == null) {
             return loot;
         }
@@ -63,8 +52,6 @@ public class LegendaryLootModifier extends LootModifier {
 
         boolean mutated = prefix != null && LegendaryData.hasMutated(entity);
 
-        // How many times the mob's own table is repeated. An elite that took five times as
-        // long to kill should not pay out like an ordinary mob, and a mutation doubles again.
         int copies = 1;
         if (elite != null && WastelandConfig.ELITE_LOOT.get()) {
             copies = elite.lootCopies();
@@ -91,8 +78,6 @@ public class LegendaryLootModifier extends LootModifier {
                     WastelandConfig.BONUS_LOOT_ROLLS.get(), mutated));
         }
 
-        // An elite that is not also legendary still deserves supplies, and the upper ranks
-        // deserve a signature piece of their own.
         if (elite != null && WastelandConfig.ELITE_LOOT.get()) {
             loot.addAll(LegendaryLoot.buildEliteDrops(registries, random, elite,
                     prefix == null && elite.dropsSignatureGear()));
