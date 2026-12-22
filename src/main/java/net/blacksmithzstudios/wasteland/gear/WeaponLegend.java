@@ -58,7 +58,12 @@ public enum WeaponLegend {
      *
      * @return the damage to deal instead of the incoming amount
      */
-    public float onHit(LivingEntity attacker, LivingEntity victim, float amount, boolean allowExplosion) {
+    public float scaleDamage(LivingEntity victim, float amount) {
+        boolean dying = victim.getHealth() <= victim.getMaxHealth() * 0.4F;
+        return this == EXECUTIONER && dying ? amount * 1.6F : amount;
+    }
+
+    public void onHit(LivingEntity attacker, LivingEntity victim, float amount, boolean allowExplosion) {
         Level level = victim.level();
 
         switch (this) {
@@ -96,13 +101,8 @@ public enum WeaponLegend {
                 }
             }
 
-            case EXECUTIONER -> {
-                // Hits harder the closer the target is to dying.
-                if (victim.getHealth() <= victim.getMaxHealth() * 0.4F) {
-                    return amount * 1.6F;
-                }
+            default -> {
             }
         }
-        return amount;
     }
 }

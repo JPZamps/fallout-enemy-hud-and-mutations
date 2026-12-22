@@ -1,19 +1,17 @@
 package net.blacksmithzstudios.wasteland.gear;
 
-import com.mojang.logging.LogUtils;
 import net.blacksmithzstudios.wasteland.WastelandConfig;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.blacksmithzstudios.wasteland.WastelandMod;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import org.slf4j.Logger;
 
 /**
  * Runs the legendary gear effects. Everything is driven off the NBT tag on the stack, so it
@@ -27,8 +25,6 @@ public final class GearEffectHandler {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
 
-    private static final Logger LOGGER = LogUtils.getLogger();
-
     /** Worn effects are refreshed on a slow tick; the instances they grant outlast the gap. */
     private static final int WORN_INTERVAL = 20;
 
@@ -36,47 +32,62 @@ public final class GearEffectHandler {
     }
 
     @SubscribeEvent
-    public static void onHurt(LivingIncomingDamageEvent event) {
+    public static void onDamage(LivingDamageEvent.Pre event) {
         if (event.getEntity().level().isClientSide() || !WastelandConfig.GEAR_LEGENDS_ENABLED.get()) {
             return;
         }
-
-        // Forge's event bus logs listener failures through log4j, which in this dev environment
-        // throws a LinkageError of its own and destroys the original stack trace. Catching here
-        // means a bug in these effects is reported instead of vanishing behind that.
-        try {
-            applyEffects(event);
-        } catch (Throwable failure) {
-            LOGGER.error("Legendary gear effect failed on {}", event.getEntity().getType(), failure);
-        }
-    }
-
-    private static void applyEffects(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
-        float amount = event.getAmount();
-
-        // An explosion must never set off another explosion, and reflected damage must never
-        // be reflected again: either one recurses without a bound.
-        boolean fromExplosion = event.getSource().is(DamageTypeTags.IS_EXPLOSION);
-        boolean fromThorns = event.getSource().is(DamageTypes.THORNS);
-        LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity source ? source : null;
-
-        // Attacker's weapon fires first, then the victim's armour answers.
-        if (attacker != null) {
+        float amount = event.getNewDamage();
+        // a shield can still leave a hit of zero here
+        if (amount <= 0.0F) {
+            return;
+        }
+        if (event.getSource().getEntity() instanceof LivingEntity attacker) {
             WeaponLegend weapon = GearLegends.weaponOf(attacker.getMainHandItem());
             if (weapon != null) {
-                amount = weapon.onHit(attacker, victim, amount, !fromExplosion);
+                amount = weapon.scaleDamage(victim, amount);
             }
         }
-
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             ArmorLegend armor = GearLegends.armorOf(victim.getItemBySlot(slot));
             if (armor != null) {
-                amount = armor.onHurt(victim, attacker, amount, !fromThorns);
+                amount = armor.scaleDamage(victim, amount);
             }
         }
+        event.setNewDamage(amount);
+    }
 
-        event.setAmount(amount);
+    // side effects wait for post because neoforge throws if the victim dies during pre
+    @SubscribeEvent
+    public static void afterDamage(LivingDamageEvent.Post event) {
+        if (event.getEntity().level().isClientSide() || !WastelandConfig.GEAR_LEGENDS_ENABLED.get()) {
+            return;
+        }
+        float dealt = event.getInflictedDamage();
+        if (dealt > 0.0F) {
+            applyEffects(event.getEntity(), event.getSource(), dealt);
+        }
+    }
+
+    private static void applyEffects(LivingEntity victim, DamageSource source, float amount) {
+        LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
+        if (attacker != null) {
+            WeaponLegend weapon = GearLegends.weaponOf(attacker.getMainHandItem());
+            if (weapon != null) {
+                // an explosion setting off another one never ends
+                weapon.onHit(attacker, victim, amount, !source.is(DamageTypeTags.IS_EXPLOSION));
+            }
+        }
+        // two thorned wearers would bounce the same hit forever
+        if (source.is(DamageTypes.THORNS)) {
+            return;
+        }
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            ArmorLegend armor = GearLegends.armorOf(victim.getItemBySlot(slot));
+            if (armor != null) {
+                armor.onHurt(victim, attacker, amount);
+            }
+        }
     }
 
     @SubscribeEvent

@@ -53,25 +53,15 @@ public enum ArmorLegend {
      *
      * @return the damage to take instead of the incoming amount
      */
-    public float onHurt(LivingEntity wearer, LivingEntity attacker, float amount, boolean reflectable) {
-        switch (this) {
-            case SENTINEL -> {
-                // Rewards holding ground, exactly as it does in Fallout.
-                if (wearer.getDeltaMovement().horizontalDistanceSqr() < 0.001) {
-                    return amount * 0.7F;
-                }
-            }
-            case THORNED -> {
-                // Only reflect a direct blow. Reflecting reflected damage puts two thorned
-                // wearers into an unbounded ping-pong inside a single hurt event.
-                if (attacker != null && reflectable) {
-                    attacker.hurt(wearer.damageSources().thorns(wearer), amount * 0.25F);
-                }
-            }
-            default -> {
-            }
+    public float scaleDamage(LivingEntity wearer, float amount) {
+        boolean still = wearer.getDeltaMovement().horizontalDistanceSqr() < 0.001;
+        return this == SENTINEL && still ? amount * 0.7F : amount;
+    }
+
+    public void onHurt(LivingEntity wearer, LivingEntity attacker, float amount) {
+        if (this == THORNED && attacker != null) {
+            attacker.hurt(wearer.damageSources().thorns(wearer), amount * 0.25F);
         }
-        return amount;
     }
 
     /** Applies the always-on effects. Called on a slow tick, not every frame. */
