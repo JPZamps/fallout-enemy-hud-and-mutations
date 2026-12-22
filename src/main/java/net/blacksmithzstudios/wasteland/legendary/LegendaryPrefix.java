@@ -89,6 +89,7 @@ public enum LegendaryPrefix {
      *                 make legendaries as dangerous as the player wants without retuning each roll
      */
     public void applyTo(LivingEntity entity, double strength) {
+        removeFrom(entity);
         addMultiplier(entity.getAttribute(Attributes.MAX_HEALTH), HEALTH_ID, healthBonus * strength);
         addMultiplier(entity.getAttribute(Attributes.ATTACK_DAMAGE), DAMAGE_ID, damageBonus * strength);
         addMultiplier(entity.getAttribute(Attributes.MOVEMENT_SPEED), SPEED_ID, speedBonus);
