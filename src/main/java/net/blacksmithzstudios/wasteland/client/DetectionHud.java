@@ -37,7 +37,8 @@ public final class DetectionHud {
     private static final int DANGER_FALLBACK = 0xFFF03A2A;
 
     /** Smooths the bracket travel so it glides instead of stepping twice a second. */
-    private static final float EASE = 0.15F;
+    private static final float EASE_PER_SECOND = 9.75F;
+    private static final FrameTimer TIMER = new FrameTimer();
     private static float displayedCloseness;
 
     private DetectionHud() {
@@ -74,7 +75,8 @@ public final class DetectionHud {
             }
         }
 
-        displayedCloseness += (ClientDetection.closeness() - displayedCloseness) * EASE;
+        float ease = 1.0F - (float) Math.exp(-EASE_PER_SECOND * TIMER.seconds());
+        displayedCloseness += (ClientDetection.closeness() - displayedCloseness) * ease;
         int gap = Math.round(GAP_FAR - (GAP_FAR - GAP_NEAR) * displayedCloseness);
 
         Component text = label.withStyle(ChatFormatting.BOLD);
