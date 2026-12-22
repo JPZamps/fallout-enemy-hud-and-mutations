@@ -1,6 +1,8 @@
 package net.blacksmithzstudios.wasteland.legendary;
 
+import net.blacksmithzstudios.wasteland.WastelandNames;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.LivingEntity;
 
 /** Legendary state lives in the entity's Forge persistent data, so it survives save/load. */
@@ -95,30 +97,22 @@ public final class LegendaryData {
      * the prefixed name once it is legendary, or the starred Legendary name once it has
      * mutated.
      */
-    public static String displayNameOf(LivingEntity entity) {
-        String base = entity.getType().getDescription().getString();
+    public static MutableComponent displayNameOf(LivingEntity entity) {
         LegendaryPrefix prefix = prefixOf(entity);
         EliteRank elite = eliteOf(entity);
+        boolean mutated = prefix != null && hasMutated(entity);
 
-        StringBuilder name = new StringBuilder();
-
-        if (prefix != null && hasMutated(entity)) {
-            // "Legendary" replaces the prefix, but the elite rank still stacks on top of it,
-            // giving names like "Legendary Commandant Skeleton".
-            name.append(STAR).append(" Legendary ");
-            if (elite != null) {
-                name.append(elite.title()).append(' ');
-            }
-            return name.append(base).toString();
+        MutableComponent name = entity.getType().getDescription().copy();
+        if (prefix != null && !mutated) {
+            name = WastelandNames.modified(prefix.displayName(), name);
         }
-
         if (elite != null) {
-            name.append(EliteRank.SKULL).append(' ').append(elite.title()).append(' ');
+            name = WastelandNames.modified(elite.title(), name);
         }
-        if (prefix != null) {
-            name.append(prefix.displayName()).append(' ');
+        if (mutated) {
+            return WastelandNames.marked(STAR, WastelandNames.legendary(name));
         }
-        return name.isEmpty() ? base : name.append(base).toString();
+        return elite != null ? WastelandNames.marked(EliteRank.SKULL, name) : name;
     }
 
     /** The colour the name should carry: the elite rank wins, then the prefix. */

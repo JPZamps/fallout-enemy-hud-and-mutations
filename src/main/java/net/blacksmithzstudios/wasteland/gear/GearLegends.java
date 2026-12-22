@@ -2,6 +2,7 @@ package net.blacksmithzstudios.wasteland.gear;
 
 import com.mojang.serialization.Codec;
 import net.blacksmithzstudios.wasteland.WastelandMod;
+import net.blacksmithzstudios.wasteland.WastelandNames;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -79,9 +80,8 @@ public final class GearLegends {
         return true;
     }
 
-    private static void rename(ItemStack stack, String prefix, net.minecraft.ChatFormatting color) {
-        stack.set(DataComponents.CUSTOM_NAME, Component
-                .literal(prefix + " " + stack.getItem().getName(stack).getString())
+    private static void rename(ItemStack stack, Component prefix, net.minecraft.ChatFormatting color) {
+        stack.set(DataComponents.CUSTOM_NAME, WastelandNames.modified(prefix, stack.getItem().getName(stack))
                 .withStyle(color));
     }
 }

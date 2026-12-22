@@ -2,7 +2,9 @@ package net.blacksmithzstudios.wasteland.legendary;
 
 import net.blacksmithzstudios.wasteland.WastelandConfig;
 import net.blacksmithzstudios.wasteland.WastelandMod;
+import net.blacksmithzstudios.wasteland.WastelandNames;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -65,8 +67,8 @@ public enum EliteRank {
         this.weight = weight;
     }
 
-    public String title() {
-        return title;
+    public Component title() {
+        return WastelandNames.of("rank", this, title);
     }
 
     /**

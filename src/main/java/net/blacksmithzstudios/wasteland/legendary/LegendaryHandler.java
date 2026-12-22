@@ -3,7 +3,6 @@ package net.blacksmithzstudios.wasteland.legendary;
 import net.blacksmithzstudios.wasteland.WastelandConfig;
 import net.blacksmithzstudios.wasteland.WastelandMod;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -124,8 +123,7 @@ public class LegendaryHandler {
 
     /** Rebuilds the nameplate from whatever the entity currently is. */
     public static void rename(LivingEntity entity) {
-        entity.setCustomName(Component.literal(LegendaryData.displayNameOf(entity))
-                .withStyle(LegendaryData.colorOf(entity)));
+        entity.setCustomName(LegendaryData.displayNameOf(entity).withStyle(LegendaryData.colorOf(entity)));
         entity.setCustomNameVisible(false); // shows on look, like a Fallout target readout
     }
 

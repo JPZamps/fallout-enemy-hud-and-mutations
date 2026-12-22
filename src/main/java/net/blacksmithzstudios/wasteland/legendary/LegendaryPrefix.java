@@ -1,7 +1,9 @@
 package net.blacksmithzstudios.wasteland.legendary;
 
 import net.blacksmithzstudios.wasteland.WastelandMod;
+import net.blacksmithzstudios.wasteland.WastelandNames;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -63,8 +65,8 @@ public enum LegendaryPrefix {
         return signature;
     }
 
-    public String displayName() {
-        return displayName;
+    public Component displayName() {
+        return WastelandNames.of("prefix", this, displayName);
     }
 
     public ChatFormatting color() {

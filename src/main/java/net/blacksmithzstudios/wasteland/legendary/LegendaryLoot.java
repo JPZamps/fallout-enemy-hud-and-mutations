@@ -1,6 +1,7 @@
 package net.blacksmithzstudios.wasteland.legendary;
 
 import net.blacksmithzstudios.wasteland.WastelandConfig;
+import net.blacksmithzstudios.wasteland.WastelandNames;
 import net.blacksmithzstudios.wasteland.gear.GearLegends;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -8,6 +9,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.RandomSource;
@@ -55,10 +57,11 @@ public final class LegendaryLoot {
             ItemStack signature = new ItemStack(gear.get(random.nextInt(gear.size())));
             enchantBeyondVanilla(signature, registries, random, mutated);
 
-            String label = mutated
-                    ? LegendaryData.STAR + " Legendary " + signature.getItem().getName(signature).getString()
-                    : prefix.displayName() + " " + signature.getItem().getName(signature).getString();
-            signature.set(DataComponents.CUSTOM_NAME, Component.literal(label).withStyle(prefix.color()));
+            Component base = signature.getItem().getName(signature);
+            MutableComponent label = mutated
+                    ? WastelandNames.marked(LegendaryData.STAR, WastelandNames.legendary(base))
+                    : WastelandNames.modified(prefix.displayName(), base);
+            signature.set(DataComponents.CUSTOM_NAME, label.withStyle(prefix.color()));
 
             // The signature piece carries a legendary effect of its own, which also renames it.
             if (WastelandConfig.GEAR_LEGENDS_ENABLED.get()) {
@@ -91,9 +94,8 @@ public final class LegendaryLoot {
             List<Item> gear = gearPool();
             ItemStack signature = new ItemStack(gear.get(random.nextInt(gear.size())));
             enchantBeyondVanilla(signature, registries, random, false);
-            signature.set(DataComponents.CUSTOM_NAME, Component
-                    .literal(EliteRank.SKULL + " " + rank.title() + " "
-                            + signature.getItem().getName(signature).getString())
+            signature.set(DataComponents.CUSTOM_NAME, WastelandNames.marked(EliteRank.SKULL,
+                            WastelandNames.modified(rank.title(), signature.getItem().getName(signature)))
                     .withStyle(rank.color()));
             drops.add(signature);
         }
