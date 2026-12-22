@@ -8,10 +8,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
-import net.neoforged.neoforge.common.loot.LootModifier;
+import net.minecraftforge.common.loot.IGlobalLootModifier;
+import net.minecraftforge.common.loot.LootModifier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -21,12 +22,13 @@ public class LegendaryLootModifier extends LootModifier {
     public static final MapCodec<LegendaryLootModifier> CODEC = RecordCodecBuilder.mapCodec(
             instance -> LootModifier.codecStart(instance).apply(instance, LegendaryLootModifier::new));
 
-    public LegendaryLootModifier(LootItemCondition[] conditions, int priority) {
-        super(conditions, priority);
+    public LegendaryLootModifier(LootItemCondition[] conditions) {
+        super(conditions);
     }
 
     @Override
-    protected @NotNull ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
+    protected @NotNull ObjectArrayList<ItemStack> doApply(LootTable table, ObjectArrayList<ItemStack> loot,
+                                                           LootContext context) {
         if (!WastelandConfig.LOOT_ENABLED.get()) {
             return loot;
         }

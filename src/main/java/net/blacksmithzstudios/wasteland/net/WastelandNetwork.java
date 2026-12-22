@@ -2,23 +2,27 @@ package net.blacksmithzstudios.wasteland.net;
 
 import net.blacksmithzstudios.wasteland.WastelandMod;
 import net.blacksmithzstudios.wasteland.client.ClientDetection;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.minecraft.resources.Identifier;
+import net.minecraftforge.network.ChannelBuilder;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.SimpleChannel;
 
-@EventBusSubscriber(modid = WastelandMod.MOD_ID)
 public final class WastelandNetwork {
+
+    public static final SimpleChannel CHANNEL = ChannelBuilder
+            .named(Identifier.fromNamespaceAndPath(WastelandMod.MOD_ID, "main"))
+            .networkProtocolVersion(1)
+            .simpleChannel();
 
     private WastelandNetwork() {
     }
 
-    @SubscribeEvent
-    public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
-        registrar.playToClient(DetectionPayload.TYPE, DetectionPayload.STREAM_CODEC,
-
-                (payload, context) -> context.enqueueWork(
-                        () -> ClientDetection.set(payload.state(), payload.closeness())));
+    public static void register() {
+        CHANNEL.messageBuilder(DetectionPayload.class, NetworkDirection.PLAY_TO_CLIENT)
+                .codec(DetectionPayload.STREAM_CODEC)
+                .consumerMainThread((payload, context) ->
+                        ClientDetection.set(payload.state(), payload.closeness()))
+                .add();
+        CHANNEL.build();
     }
 }
