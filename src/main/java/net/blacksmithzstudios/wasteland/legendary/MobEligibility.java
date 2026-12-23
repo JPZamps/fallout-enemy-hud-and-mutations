@@ -3,7 +3,6 @@ package net.blacksmithzstudios.wasteland.legendary;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.blacksmithzstudios.wasteland.WastelandConfig;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.neoforged.neoforge.common.Tags;
@@ -15,8 +14,8 @@ public final class MobEligibility {
 
     public static boolean isBoss(LivingEntity entity) {
         EntityType<?> type = entity.getType();
-        return type == EntityTypes.ENDER_DRAGON
-                || type == EntityTypes.WITHER
+        return type == EntityType.ENDER_DRAGON
+                || type == EntityType.WITHER
                 || type.builtInRegistryHolder().is(Tags.EntityTypes.BOSSES);
     }
 

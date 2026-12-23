@@ -52,7 +52,7 @@ public final class TargetHud {
 
     static void render(GuiGraphicsExtractor graphics, int screenWidth, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.gui.hud.isHidden() || minecraft.player.isSpectator()) {
+        if (minecraft.player == null || minecraft.options.hideGui || minecraft.player.isSpectator()) {
             return;
         }
         if (minecraft.player.tickCount != pickedTick) {
@@ -124,7 +124,7 @@ public final class TargetHud {
     }
 
     private static int bossBarOffset(Minecraft minecraft) {
-        int bars = minecraft.gui.hud.getBossOverlay().events.size();
+        int bars = minecraft.gui.getBossOverlay().events.size();
         return bars == 0 ? 0 : BOSS_BAR_TOP + bars * BOSS_BAR_HEIGHT;
     }
 

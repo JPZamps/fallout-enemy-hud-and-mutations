@@ -36,7 +36,7 @@ public final class DetectionHud {
 
     static void render(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.gui.hud.isHidden() || minecraft.player.isSpectator()) {
+        if (minecraft.player == null || minecraft.options.hideGui || minecraft.player.isSpectator()) {
             return;
         }
         if (WastelandClientConfig.DETECTION_ONLY_SNEAKING.get() && !minecraft.player.isCrouching()) {
