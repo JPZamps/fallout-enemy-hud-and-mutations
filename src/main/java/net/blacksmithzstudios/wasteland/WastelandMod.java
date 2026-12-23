@@ -30,7 +30,7 @@ public class WastelandMod {
         LOOT_MODIFIERS.register(modBus);
         GearLegends.COMPONENTS.register(modBus);
 
-        container.registerConfig(ModConfig.Type.COMMON, WastelandConfig.SPEC,
+        container.registerConfig(ModConfig.Type.LOCAL, WastelandConfig.SPEC,
                 "falloutenemyhud-common.toml");
         container.registerConfig(ModConfig.Type.CLIENT, WastelandClientConfig.SPEC,
                 "falloutenemyhud-client.toml");

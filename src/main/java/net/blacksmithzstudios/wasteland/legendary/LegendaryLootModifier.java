@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.blacksmithzstudios.wasteland.WastelandConfig;
+import net.minecraft.core.Holder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -15,14 +16,15 @@ import net.neoforged.neoforge.common.loot.LootModifier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Optional;
 
 public class LegendaryLootModifier extends LootModifier {
 
     public static final MapCodec<LegendaryLootModifier> CODEC = RecordCodecBuilder.mapCodec(
             instance -> LootModifier.codecStart(instance).apply(instance, LegendaryLootModifier::new));
 
-    public LegendaryLootModifier(LootItemCondition[] conditions, int priority) {
-        super(conditions, priority);
+    public LegendaryLootModifier(Optional<Holder<LootItemCondition>> condition, int priority) {
+        super(condition, priority);
     }
 
     @Override
@@ -31,13 +33,13 @@ public class LegendaryLootModifier extends LootModifier {
             return loot;
         }
 
-        Entity killed = context.getOptionalParameter(LootContextParams.THIS_ENTITY);
+        Entity killed = context.getOptional(LootContextParams.THIS_ENTITY);
         if (!(killed instanceof LivingEntity entity)) {
             return loot;
         }
 
         // blocks broken by a wither also roll with the wither as the entity but only deaths have a source
-        if (context.getOptionalParameter(LootContextParams.DAMAGE_SOURCE) == null) {
+        if (context.getOptional(LootContextParams.DAMAGE_SOURCE) == null) {
             return loot;
         }
 
