@@ -27,14 +27,14 @@ dependencies.
 
 | Branch | Minecraft | Loader | Java | Latest release |
 |--------|-----------|--------|------|----------------|
-| `mc-1.20.1` | 1.20.1 | Forge 47.4.13 | 17 | 1.1.0 |
-| `mc-1.21.1` | 1.21.1 | NeoForge 21.1.250 | 21 | 1.1.0 |
-| `mc-1.21.1-forge` | 1.21.1 | Forge 52.1.22 | 21 | not released yet |
-| `mc-26.1` | 26.1.2 | NeoForge 26.1.2.130 | 25 | not released yet |
-| `mc-26.1-forge` | 26.1.2 | Forge 64.1.8 | 25 | not released yet |
-| `mc-26.2` | 26.2 | NeoForge 26.2.0.83 | 25 | 1.1.0 |
-| `mc-26.2-forge` | 26.2 | Forge 65.1.10 | 25 | not released yet |
-| `mc-26.3` | 26.3 | NeoForge 26.3.0.119 | 25 | not released yet |
+| `mc-1.20.1` | 1.20.1 | Forge 47.4.13 | 17 | 1.2.0 |
+| `mc-1.21.1` | 1.21.1 | NeoForge 21.1.250 | 21 | 1.2.0 |
+| `mc-1.21.1-forge` | 1.21.1 | Forge 52.1.22 | 21 | 1.2.0 |
+| `mc-26.1` | 26.1.2 | NeoForge 26.1.2.130 | 25 | 1.2.0 |
+| `mc-26.1-forge` | 26.1.2 | Forge 64.1.8 | 25 | 1.2.0 |
+| `mc-26.2` | 26.2 | NeoForge 26.2.0.83 | 25 | 1.2.0 |
+| `mc-26.2-forge` | 26.2 | Forge 65.1.10 | 25 | 1.2.0 |
+| `mc-26.3` | 26.3 | NeoForge 26.3.0.119 | 25 | 1.2.0 |
 
 `main` mirrors the released `mc-1.20.1` branch.
 
